@@ -1,0 +1,6 @@
+class: EmergencyNumberDto
+fields:
+  label: String
+  number: String
+  description: String
+  verifiedNote: String

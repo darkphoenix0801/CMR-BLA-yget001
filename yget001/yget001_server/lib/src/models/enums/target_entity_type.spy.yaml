@@ -1,0 +1,8 @@
+enum: TargetEntityType
+values:
+  - place
+  - story
+  - asset
+  - memory
+  - placePin
+  - damageReport

@@ -1,0 +1,14 @@
+class: GuideFeedback
+table: guide_feedback
+fields:
+  userId: String?
+  placeId: int
+  question: String
+  answerSnippet: String
+  citedIdsCsv: String
+  isHelpful: bool
+  modelVersion: String
+  createdAt: DateTime, default=now
+indexes:
+  guide_feedback_place_idx:
+    fields: placeId

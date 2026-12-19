@@ -1,0 +1,6 @@
+class: VisitorAdvisoryDto
+fields:
+  title: String
+  detail: String
+  sourceLabel: String
+  sourceUrl: String?

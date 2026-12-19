@@ -1,0 +1,7 @@
+enum: VerificationLabel
+values:
+  - verifiedHistoricalRecord
+  - editorialStory
+  - communityMemory
+  - personalRecollection
+  - unknownUnverified

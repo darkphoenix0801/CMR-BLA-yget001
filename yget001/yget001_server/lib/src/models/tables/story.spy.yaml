@@ -1,0 +1,19 @@
+class: Story
+table: story
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  title: String
+  category: StoryCategory
+  summary: String
+  bodyMarkdown: String
+  heroImageUrl: String
+  readTimeMinutes: int, default=3
+  verificationLabel: VerificationLabel
+  sourceName: String
+  sourceUrl: String
+  authorName: String
+  isPublished: bool, default=true
+  createdAt: DateTime, default=now
+indexes:
+  story_place_category_idx:
+    fields: placeId, category

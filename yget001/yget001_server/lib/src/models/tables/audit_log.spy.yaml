@@ -1,0 +1,15 @@
+class: AuditLog
+table: audit_log
+fields:
+  actorUserId: String
+  actorRole: String
+  action: String
+  targetType: String
+  targetId: int
+  beforeJson: String?
+  afterJson: String?
+  note: String?
+  createdAt: DateTime, default=now
+indexes:
+  audit_log_target_idx:
+    fields: targetType, targetId, createdAt

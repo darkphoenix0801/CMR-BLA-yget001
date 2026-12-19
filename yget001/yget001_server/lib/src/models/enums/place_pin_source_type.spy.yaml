@@ -1,0 +1,4 @@
+enum: PlacePinSourceType
+values:
+  - community
+  - osm

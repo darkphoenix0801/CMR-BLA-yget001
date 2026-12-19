@@ -1,0 +1,7 @@
+class: DailyTimeCapsuleDto
+fields:
+  dateLabel: String
+  place: Place
+  asset: HistoricalAsset
+  teaser: String
+  sourceAttribution: String

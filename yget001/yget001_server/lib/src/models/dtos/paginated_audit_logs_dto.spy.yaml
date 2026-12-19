@@ -1,0 +1,6 @@
+class: PaginatedAuditLogsDto
+fields:
+  items: List<AuditLog>
+  total: int
+  limit: int
+  offset: int

@@ -1,0 +1,11 @@
+class: EmergencyCache
+table: emergency_cache
+fields:
+  queryKey: String
+  resultsJson: String
+  fetchedAt: DateTime, default=now
+  expiresAt: DateTime
+indexes:
+  emergency_cache_key_idx:
+    fields: queryKey
+    unique: true

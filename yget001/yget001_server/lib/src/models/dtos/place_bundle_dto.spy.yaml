@@ -1,0 +1,12 @@
+class: PlaceBundleDto
+fields:
+  place: Place
+  distanceMeters: double?
+  assets: List<HistoricalAsset>
+  stories: List<Story>
+  timelineEvents: List<TimelineEvent>
+  hiddenDetails: List<HiddenDetail>
+  approvedMemories: List<Memory>
+  conditionRecord: ConditionRecord?
+  preventionMeasures: List<PreventionMeasure>
+  visitorAdvisories: List<VisitorAdvisoryDto>

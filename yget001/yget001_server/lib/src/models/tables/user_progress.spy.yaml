@@ -1,0 +1,14 @@
+class: UserProgress
+table: user_progress
+fields:
+  ownerUserId: String
+  journeyId: int, relation(parent=journey, onDelete=Cascade)
+  currentStopOrder: int, default=1
+  completedStopIdsCsv: String, default=''
+  isPaused: bool, default=false
+  startedAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+indexes:
+  user_progress_unique_idx:
+    fields: ownerUserId, journeyId
+    unique: true

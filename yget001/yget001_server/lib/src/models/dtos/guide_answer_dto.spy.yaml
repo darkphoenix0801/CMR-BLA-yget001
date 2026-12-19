@@ -1,0 +1,11 @@
+class: GuideAnswerDto
+fields:
+  answer: String
+  language: String
+  isMachineTranslated: bool
+  usedFallbackSearch: bool
+  badgeLabel: String
+  modelVersion: String
+  citations: List<GuideCitationDto>
+  suggestedPeriodYear: int?
+  disclaimer: String

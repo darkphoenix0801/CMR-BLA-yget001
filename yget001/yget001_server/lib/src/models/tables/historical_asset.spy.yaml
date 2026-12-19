@@ -1,0 +1,25 @@
+class: HistoricalAsset
+table: historical_asset
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  title: String
+  yearSort: int
+  yearLabel: String
+  isApproximateDate: bool, default=false
+  imageUrl: String
+  thumbnailUrl: String
+  assetBadge: AssetBadge
+  verificationLabel: VerificationLabel
+  author: String
+  collection: String
+  sourceName: String
+  sourceUrl: String
+  license: String
+  attributionText: String
+  changeNote: String
+  isPrimaryReference: bool, default=false
+  sortOrder: int, default=0
+  createdAt: DateTime, default=now
+indexes:
+  historical_asset_place_year_idx:
+    fields: placeId, yearSort

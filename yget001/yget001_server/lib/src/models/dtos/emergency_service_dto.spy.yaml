@@ -1,0 +1,11 @@
+class: EmergencyServiceDto
+fields:
+  osmId: String
+  name: String
+  amenityType: String
+  latitude: double
+  longitude: double
+  distanceMeters: double
+  estimatedMinutes: int
+  phone: String?
+  address: String?

@@ -1,0 +1,6 @@
+enum: PreventionStatus
+values:
+  - planned
+  - inProgress
+  - completed
+  - postponed

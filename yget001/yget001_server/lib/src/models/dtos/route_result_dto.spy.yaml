@@ -1,0 +1,11 @@
+class: RouteResultDto
+fields:
+  mode: String
+  isFallbackStraightLine: bool
+  distanceMeters: double
+  durationSeconds: double
+  polylineLat: List<double>
+  polylineLng: List<double>
+  steps: List<RouteStepDto>
+  sourceNotice: String
+  fetchedAt: DateTime

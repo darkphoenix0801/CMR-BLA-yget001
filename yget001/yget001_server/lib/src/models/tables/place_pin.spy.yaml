@@ -1,0 +1,22 @@
+class: PlacePin
+table: place_pin
+fields:
+  creatorUserId: String
+  name: String
+  category: String
+  description: String
+  approximateEra: String?
+  accessNotes: String?
+  photoUrl: String?
+  latitude: double
+  longitude: double
+  sourceType: PlacePinSourceType, default=community
+  osmId: String?
+  moderationStatus: ModerationStatus, default=pending
+  reportCount: int, default=0
+  createdAt: DateTime, default=now
+indexes:
+  place_pin_status_lat_lng_idx:
+    fields: moderationStatus, latitude, longitude
+  place_pin_creator_idx:
+    fields: creatorUserId

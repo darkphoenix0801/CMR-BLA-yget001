@@ -1,0 +1,82 @@
+emailIdp:
+  - startOtpLogin:
+  - verifyOtpLoginCode:
+  - finishOtpLogin:
+  - finishOtpRegistration:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+authority:
+  - getAuthorityDashboard:
+  - listReports:
+  - updateReportStatus:
+  - upsertConditionRecord:
+  - upsertPreventionMeasure:
+  - exportPlaceSummary:
+  - getAuditLog:
+  - listModerationQueue:
+  - moderateMemory:
+  - moderatePin:
+collection:
+  - getMyCollections:
+  - createCollection:
+  - getMySaved:
+  - saveDiscovery:
+  - removeSavedDiscovery:
+  - getMyProfileSummary:
+  - deleteMyAccountData:
+condition:
+  - getConditionRecord:
+  - listConditionHistory:
+  - getPreventionMeasures:
+  - getVisitorAdvisories:
+emergency:
+  - getNearbyEmergencyServices:
+  - getEmergencyNumbers:
+guide:
+  - getSuggestedQuestions:
+  - askGuide:
+  - explainStory:
+  - planWalk:
+  - submitFeedback:
+health:
+  - ping:
+journey:
+  - listJourneys:
+  - getJourneyDetail:
+  - updateJourneyProgress:
+map:
+  - getMapMarkers:
+  - getRoute:
+memory:
+  - listMemories:
+  - submitMemory:
+  - deleteOwnMemory:
+  - reportMemory:
+pin:
+  - getPlacePins:
+  - submitPlacePin:
+  - deleteOwnPin:
+  - reportPlacePin:
+place:
+  - listPlaces:
+  - getPlaceBundle:
+  - getDailyTimeCapsule:
+  - getRecommendations:
+  - getAuthenticityAssets:
+report:
+  - submitDamageReport:
+  - getMyReports:
+  - getReportStatus:
+story:
+  - listStories:
+  - getStory:
+greeting:
+  - hello:

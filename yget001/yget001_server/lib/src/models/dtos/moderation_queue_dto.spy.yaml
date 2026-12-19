@@ -1,0 +1,4 @@
+class: ModerationQueueDto
+fields:
+  pendingMemories: List<Memory>
+  pendingPins: List<PlacePin>

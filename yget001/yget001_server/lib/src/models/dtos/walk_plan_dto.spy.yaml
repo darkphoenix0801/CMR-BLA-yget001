@@ -1,0 +1,9 @@
+class: WalkPlanDto
+fields:
+  title: String
+  estimatedMinutes: int
+  totalDistanceKm: double
+  stops: List<WalkPlanStopDto>
+  savedJourneyId: int?
+  badgeLabel: String
+  modelVersion: String

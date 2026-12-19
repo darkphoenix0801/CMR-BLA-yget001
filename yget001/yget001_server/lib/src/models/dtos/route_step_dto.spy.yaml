@@ -1,0 +1,5 @@
+class: RouteStepDto
+fields:
+  instruction: String
+  distanceMeters: double
+  durationSeconds: double

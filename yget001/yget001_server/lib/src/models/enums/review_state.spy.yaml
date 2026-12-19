@@ -1,0 +1,4 @@
+enum: ReviewState
+values:
+  - official
+  - pendingOfficialReview

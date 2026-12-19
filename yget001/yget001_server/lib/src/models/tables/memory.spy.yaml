@@ -1,0 +1,21 @@
+class: Memory
+table: memory
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  authorUserId: String?
+  title: String
+  description: String
+  approximateYear: String?
+  photoUrl: String?
+  attributionPreference: AttributionPreference, default=publicName
+  displayAuthor: String
+  isSampleData: bool, default=false
+  moderationStatus: ModerationStatus, default=pending
+  verificationLabel: VerificationLabel, default=communityMemory
+  reportCount: int, default=0
+  createdAt: DateTime, default=now
+indexes:
+  memory_place_status_idx:
+    fields: placeId, moderationStatus
+  memory_author_idx:
+    fields: authorUserId

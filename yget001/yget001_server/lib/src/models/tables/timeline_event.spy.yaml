@@ -1,0 +1,17 @@
+class: TimelineEvent
+table: timeline_event
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  yearSort: int
+  yearLabel: String
+  isApproximate: bool, default=false
+  title: String
+  description: String
+  imageUrl: String?
+  verificationLabel: VerificationLabel
+  sourceName: String
+  sourceUrl: String
+  sortOrder: int, default=0
+indexes:
+  timeline_event_place_year_idx:
+    fields: placeId, yearSort

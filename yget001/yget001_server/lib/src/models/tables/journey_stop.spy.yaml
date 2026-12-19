@@ -1,0 +1,10 @@
+class: JourneyStop
+table: journey_stop
+fields:
+  journeyId: int, relation(parent=journey, onDelete=Cascade)
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  stopOrder: int
+  introNote: String
+indexes:
+  journey_stop_order_idx:
+    fields: journeyId, stopOrder

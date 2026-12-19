@@ -1,0 +1,20 @@
+class: Journey
+table: journey
+fields:
+  slug: String
+  title: String
+  subtitle: String
+  durationMinutes: int
+  distanceKm: double
+  difficulty: String
+  theme: String
+  coverImageUrl: String
+  isDraft: bool, default=false
+  ownerUserId: String?
+  createdAt: DateTime, default=now
+indexes:
+  journey_slug_unique_idx:
+    fields: slug
+    unique: true
+  journey_owner_idx:
+    fields: ownerUserId

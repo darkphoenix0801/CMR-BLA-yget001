@@ -1,0 +1,6 @@
+enum: DamageReportStatus
+values:
+  - submitted
+  - underReview
+  - forwarded
+  - resolved

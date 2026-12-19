@@ -1,0 +1,5 @@
+class: GuideSuggestedQuestionDto
+fields:
+  prompt: String
+  actionType: String
+  targetYear: int?

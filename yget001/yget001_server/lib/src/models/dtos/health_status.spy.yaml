@@ -1,0 +1,7 @@
+class: AppHealthStatus
+fields:
+  status: String
+  service: String
+  timestamp: DateTime
+  placeCount: int
+  aiConfigured: bool

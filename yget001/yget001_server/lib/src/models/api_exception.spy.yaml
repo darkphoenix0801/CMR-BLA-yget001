@@ -1,0 +1,5 @@
+exception: AppApiException
+fields:
+  code: ApiErrorCode
+  message: String
+  field: String?

@@ -1,0 +1,6 @@
+class: PaginatedStoriesDto
+fields:
+  items: List<Story>
+  total: int
+  limit: int
+  offset: int

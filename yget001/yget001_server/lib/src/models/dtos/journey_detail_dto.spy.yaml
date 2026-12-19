@@ -1,0 +1,5 @@
+class: JourneyDetailDto
+fields:
+  journey: Journey
+  stops: List<JourneyStopDetailDto>
+  progress: UserProgress?

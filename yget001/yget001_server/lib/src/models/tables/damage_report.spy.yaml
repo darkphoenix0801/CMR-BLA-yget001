@@ -1,0 +1,20 @@
+class: DamageReport
+table: damage_report
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  reporterUserId: String
+  category: DamageCategory
+  description: String
+  photoUrl: String?
+  latitude: double?
+  longitude: double?
+  status: DamageReportStatus, default=submitted
+  officialNote: String?
+  exifStrippedConfirmed: bool, default=true
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+indexes:
+  damage_report_place_status_idx:
+    fields: placeId, status
+  damage_report_reporter_idx:
+    fields: reporterUserId

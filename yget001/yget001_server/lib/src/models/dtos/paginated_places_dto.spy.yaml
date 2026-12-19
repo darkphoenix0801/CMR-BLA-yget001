@@ -1,0 +1,6 @@
+class: PaginatedPlacesDto
+fields:
+  items: List<PlaceSummaryDto>
+  total: int
+  limit: int
+  offset: int

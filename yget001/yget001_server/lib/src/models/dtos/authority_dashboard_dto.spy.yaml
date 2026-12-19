@@ -1,0 +1,14 @@
+class: AuthorityDashboardDto
+fields:
+  totalMonuments: int
+  atRiskCount: int
+  needsAttentionCount: int
+  openReportsCount: int
+  pendingMemoriesCount: int
+  pendingPinsCount: int
+  selectedPlace: Place?
+  conditionRecord: ConditionRecord?
+  preventionMeasures: List<PreventionMeasure>
+  recentReports: List<DamageReport>
+  timelineAssets: List<HistoricalAsset>
+  recentAuditLogs: List<AuditLog>

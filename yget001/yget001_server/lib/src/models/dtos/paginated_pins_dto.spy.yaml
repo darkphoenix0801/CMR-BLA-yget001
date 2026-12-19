@@ -1,0 +1,6 @@
+class: PaginatedPinsDto
+fields:
+  items: List<PlacePin>
+  total: int
+  limit: int
+  offset: int

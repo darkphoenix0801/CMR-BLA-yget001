@@ -1,0 +1,6 @@
+class: PaginatedMemoriesDto
+fields:
+  items: List<Memory>
+  total: int
+  limit: int
+  offset: int

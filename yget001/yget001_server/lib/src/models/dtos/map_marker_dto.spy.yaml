@@ -1,0 +1,13 @@
+class: MapMarkerDto
+fields:
+  id: String
+  entityId: int?
+  layer: String
+  title: String
+  subtitle: String
+  latitude: double
+  longitude: double
+  conditionStatus: ConditionStatus?
+  slug: String?
+  sourceLabel: String
+  isVerified: bool

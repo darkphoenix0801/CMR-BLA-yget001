@@ -1,0 +1,8 @@
+enum: DamageCategory
+values:
+  - cracks
+  - vegetationGrowth
+  - vandalism
+  - encroachment
+  - waterSeepage
+  - structuralMovement

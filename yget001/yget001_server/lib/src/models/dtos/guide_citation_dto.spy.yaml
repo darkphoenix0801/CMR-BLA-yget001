@@ -1,0 +1,9 @@
+class: GuideCitationDto
+fields:
+  recordType: String
+  recordId: int
+  title: String
+  yearLabel: String?
+  sourceName: String
+  sourceUrl: String
+  verificationLabel: VerificationLabel

@@ -1,0 +1,9 @@
+enum: StoryCategory
+values:
+  - events
+  - culture
+  - architecture
+  - people
+  - forgottenPlaces
+  - legends
+  - personalMemories

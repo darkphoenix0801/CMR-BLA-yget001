@@ -1,0 +1,13 @@
+class: SavedDiscovery
+table: saved_discovery
+fields:
+  ownerUserId: String
+  collectionId: int?, relation(parent=user_collection, onDelete=SetNull)
+  targetType: TargetEntityType
+  targetId: int
+  note: String?
+  createdAt: DateTime, default=now
+indexes:
+  saved_discovery_unique_idx:
+    fields: ownerUserId, targetType, targetId
+    unique: true

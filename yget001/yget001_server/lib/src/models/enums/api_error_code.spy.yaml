@@ -1,0 +1,9 @@
+enum: ApiErrorCode
+values:
+  - validationError
+  - notFound
+  - unauthorized
+  - forbidden
+  - rateLimited
+  - externalServiceError
+  - internalError

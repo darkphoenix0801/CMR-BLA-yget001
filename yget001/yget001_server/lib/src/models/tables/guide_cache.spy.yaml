@@ -1,0 +1,11 @@
+class: GuideCache
+table: guide_cache
+fields:
+  cacheKey: String
+  responseJson: String
+  createdAt: DateTime, default=now
+  expiresAt: DateTime
+indexes:
+  guide_cache_key_idx:
+    fields: cacheKey
+    unique: true

@@ -1,0 +1,11 @@
+class: ProfileSummaryDto
+fields:
+  authUserId: String
+  role: AppRole
+  department: String?
+  savedCount: int
+  collectionCount: int
+  memoriesSubmitted: int
+  pinsSubmitted: int
+  damageReportsSubmitted: int
+  journeysStarted: int

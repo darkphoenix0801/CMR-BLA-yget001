@@ -1,0 +1,6 @@
+class: JourneyStopDetailDto
+fields:
+  stop: JourneyStop
+  placeSummary: PlaceSummaryDto
+  isCompleted: bool
+  distanceFromPreviousMeters: double?

@@ -1,0 +1,7 @@
+enum: ConditionStatus
+values:
+  - good
+  - fair
+  - needsAttention
+  - atRisk
+  - unknown

@@ -1,0 +1,11 @@
+class: PlaceSummaryDto
+fields:
+  place: Place
+  distanceMeters: double?
+  conditionStatus: ConditionStatus
+  assetCount: int
+  storyCount: int
+  memoryCount: int
+  hiddenDetailCount: int
+  earliestYearLabel: String?
+  latestYearLabel: String?

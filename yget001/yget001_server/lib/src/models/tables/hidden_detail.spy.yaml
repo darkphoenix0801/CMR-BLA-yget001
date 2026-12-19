@@ -1,0 +1,18 @@
+class: HiddenDetail
+table: hidden_detail
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  assetId: int?, relation(parent=historical_asset, onDelete=SetNull)
+  number: int
+  title: String
+  description: String
+  historicalContext: String
+  normalizedX: double
+  normalizedY: double
+  imageUrl: String?
+  sourceName: String
+  sourceUrl: String
+  verificationLabel: VerificationLabel
+indexes:
+  hidden_detail_place_idx:
+    fields: placeId

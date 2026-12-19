@@ -1,0 +1,14 @@
+class: UserRole
+table: user_role
+fields:
+  authUserId: String
+  role: AppRole, default=citizen
+  department: String?
+  assignedBy: String
+  assignedAt: DateTime, default=now
+indexes:
+  user_role_auth_unique_idx:
+    fields: authUserId
+    unique: true
+  user_role_role_idx:
+    fields: role

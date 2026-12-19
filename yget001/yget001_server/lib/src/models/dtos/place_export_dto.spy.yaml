@@ -1,0 +1,9 @@
+class: PlaceExportDto
+fields:
+  generatedAt: DateTime
+  place: Place
+  conditionRecord: ConditionRecord?
+  preventionMeasures: List<PreventionMeasure>
+  reports: List<DamageReport>
+  assets: List<HistoricalAsset>
+  disclaimer: String

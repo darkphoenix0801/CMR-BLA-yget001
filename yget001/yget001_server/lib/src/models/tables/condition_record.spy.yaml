@@ -1,0 +1,15 @@
+class: ConditionRecord
+table: condition_record
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  status: ConditionStatus, default=unknown
+  summary: String
+  sourceName: String
+  sourceUrl: String
+  assessedDate: String
+  assessedBy: String
+  isCurrent: bool, default=true
+  createdAt: DateTime, default=now
+indexes:
+  condition_record_place_current_idx:
+    fields: placeId, isCurrent

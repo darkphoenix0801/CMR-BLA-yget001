@@ -1,0 +1,9 @@
+enum: PreventionCategory
+values:
+  - structuralMonitoring
+  - moistureControl
+  - vegetationRemoval
+  - crowdManagement
+  - vibrationTrafficControl
+  - fireSafety
+  - signage

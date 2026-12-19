@@ -1,0 +1,17 @@
+class: PreventionMeasure
+table: prevention_measure
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  category: PreventionCategory
+  title: String
+  description: String
+  priority: PreventionPriority, default=medium
+  status: PreventionStatus, default=planned
+  responsibleDepartment: String
+  sourceName: String
+  sourceUrl: String
+  reviewState: ReviewState, default=pendingOfficialReview
+  updatedAt: DateTime, default=now
+indexes:
+  prevention_measure_place_idx:
+    fields: placeId

@@ -1,0 +1,8 @@
+class: EmergencyResponseDto
+fields:
+  services: List<EmergencyServiceDto>
+  attribution: String
+  lastUpdated: DateTime
+  isCached: bool
+  disclaimer: String
+  errorMessage: String?

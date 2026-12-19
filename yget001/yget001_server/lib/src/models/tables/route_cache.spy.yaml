@@ -1,0 +1,11 @@
+class: RouteCache
+table: route_cache
+fields:
+  cacheKey: String
+  routeJson: String
+  fetchedAt: DateTime, default=now
+  expiresAt: DateTime
+indexes:
+  route_cache_key_idx:
+    fields: cacheKey
+    unique: true

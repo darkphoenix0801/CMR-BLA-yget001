@@ -1,0 +1,6 @@
+enum: ModerationStatus
+values:
+  - pending
+  - approved
+  - rejected
+  - needsReview

@@ -1,0 +1,4 @@
+enum: AttributionPreference
+values:
+  - publicName
+  - anonymous

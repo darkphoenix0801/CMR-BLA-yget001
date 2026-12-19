@@ -1,0 +1,8 @@
+enum: AssetBadge
+values:
+  - authenticArchivalPhotograph
+  - contemporaryReferencePhotograph
+  - historicalIllustration
+  - digitalReconstruction
+  - aiGeneratedIllustration
+  - communityPhotograph

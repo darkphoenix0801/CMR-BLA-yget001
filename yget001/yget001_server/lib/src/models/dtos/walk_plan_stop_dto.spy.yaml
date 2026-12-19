@@ -1,0 +1,6 @@
+class: WalkPlanStopDto
+fields:
+  order: int
+  place: Place
+  intro: String
+  distanceFromPreviousKm: double

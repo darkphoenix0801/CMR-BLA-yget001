@@ -1,0 +1,10 @@
+class: UserCollection
+table: user_collection
+fields:
+  ownerUserId: String
+  name: String
+  description: String
+  createdAt: DateTime, default=now
+indexes:
+  user_collection_owner_idx:
+    fields: ownerUserId

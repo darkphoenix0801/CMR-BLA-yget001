@@ -1,0 +1,38 @@
+class: Place
+table: place
+fields:
+  slug: String
+  name: String
+  subtitle: String
+  summary: String
+  era: String
+  yearBuiltLabel: String
+  category: String
+  areaName: String
+  latitude: double
+  longitude: double
+  discoveryRadiusMeters: int, default=150
+  coverImageUrl: String
+  coverThumbnailUrl: String
+  isCompleteDemo: bool, default=false
+  isHiddenOrLesserKnown: bool, default=false
+  openingInfo: String?
+  accessibilityNotes: String?
+  hazards: String?
+  architecturalStyle: String?
+  sourceName: String
+  sourceUrl: String
+  verificationLabel: VerificationLabel
+  isApproved: bool, default=true
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+indexes:
+  place_slug_unique_idx:
+    fields: slug
+    unique: true
+  place_lat_lng_idx:
+    fields: latitude, longitude
+  place_category_idx:
+    fields: category
+  place_approved_idx:
+    fields: isApproved

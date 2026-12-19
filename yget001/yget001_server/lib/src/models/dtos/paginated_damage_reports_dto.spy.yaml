@@ -1,0 +1,6 @@
+class: PaginatedDamageReportsDto
+fields:
+  items: List<DamageReport>
+  total: int
+  limit: int
+  offset: int

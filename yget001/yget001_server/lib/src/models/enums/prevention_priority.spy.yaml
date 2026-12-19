@@ -1,0 +1,6 @@
+enum: PreventionPriority
+values:
+  - low
+  - medium
+  - high
+  - critical
