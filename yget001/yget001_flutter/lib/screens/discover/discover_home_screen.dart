@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:yget001_client/yget001_client.dart';
 
+import '../../client.dart';
 import '../../core/errors/error_formatter.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../providers/app_providers.dart';
@@ -18,7 +20,13 @@ import '../emergency/nearby_help_sheet.dart';
 class DiscoverHomeScreen extends ConsumerWidget {
   const DiscoverHomeScreen({super.key});
 
-  static const _categories = ['All', 'Monument', 'Fortress', 'Necropolis', 'Institutional'];
+  static const _categories = [
+    'All',
+    'Monument',
+    'Fortress',
+    'Necropolis',
+    'Institutional',
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,6 +35,8 @@ class DiscoverHomeScreen extends ConsumerWidget {
     final capsuleAsync = ref.watch(dailyTimeCapsuleProvider);
     final recsAsync = ref.watch(recommendationsProvider);
     final activeCategory = ref.watch(placeCategoryFilterProvider);
+    ref.watch(authVersionProvider);
+    final isSignedIn = client.auth.isAuthenticated;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -54,15 +64,17 @@ class DiscoverHomeScreen extends ConsumerWidget {
                           children: [
                             Text(
                               'Footsteps of Time',
-                              style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                                    color: AppColors.parchment,
-                                  ),
+                              style: Theme.of(context).textTheme.displayMedium
+                                  ?.copyWith(color: AppColors.parchment),
                             ),
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                const Icon(Icons.location_on_outlined,
-                                    size: 14, color: AppColors.antiqueGold),
+                                const Icon(
+                                  Icons.location_on_outlined,
+                                  size: 14,
+                                  color: AppColors.antiqueGold,
+                                ),
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
@@ -75,7 +87,9 @@ class DiscoverHomeScreen extends ConsumerWidget {
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context).textTheme.labelSmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelSmall,
                                   ),
                                 ),
                               ],
@@ -86,9 +100,16 @@ class DiscoverHomeScreen extends ConsumerWidget {
                       const SizedBox(width: 8),
                       // Profile / Settings
                       IconButton(
-                        tooltip: 'Profile & Heritage Authority',
+                        tooltip: isSignedIn
+                            ? 'Profile (Signed in)'
+                            : 'Sign in / Profile & Heritage Authority',
                         onPressed: () => context.push('/profile'),
-                        icon: const Icon(Icons.person_outline_rounded),
+                        icon: Icon(
+                          isSignedIn
+                              ? Icons.person_rounded
+                              : Icons.person_outline_rounded,
+                          color: isSignedIn ? AppColors.antiqueGold : null,
+                        ),
                       ),
                       // Emergency SOS button (Rescue Red ONLY for emergency!)
                       Semantics(
@@ -101,12 +122,18 @@ class DiscoverHomeScreen extends ConsumerWidget {
                             borderRadius: AppRadii.pillBorder,
                             onTap: () => NearbyHelpSheet.show(context),
                             child: const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.emergency_rounded,
-                                      size: 16, color: Colors.white),
+                                  Icon(
+                                    Icons.emergency_rounded,
+                                    size: 16,
+                                    color: Colors.white,
+                                  ),
                                   SizedBox(width: 4),
                                   Text(
                                     'SOS',
@@ -135,9 +162,13 @@ class DiscoverHomeScreen extends ConsumerWidget {
                     children: [
                       TextField(
                         onChanged: (v) =>
-                            ref.read(placeSearchQueryProvider.notifier).state = v,
+                            ref.read(placeSearchQueryProvider.notifier).state =
+                                v,
                         decoration: const InputDecoration(
-                          prefixIcon: Icon(Icons.search_rounded, color: AppColors.antiqueGold),
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            color: AppColors.antiqueGold,
+                          ),
                           hintText: 'Search monuments, eras, architecture…',
                         ),
                       ),
@@ -154,9 +185,14 @@ class DiscoverHomeScreen extends ConsumerWidget {
                             return ChoiceChip(
                               label: Text(cat),
                               selected: selected,
-                              onSelected: (_) => ref
-                                  .read(placeCategoryFilterProvider.notifier)
-                                  .state = cat,
+                              onSelected: (_) =>
+                                  ref
+                                          .read(
+                                            placeCategoryFilterProvider
+                                                .notifier,
+                                          )
+                                          .state =
+                                      cat,
                             );
                           },
                         ),
@@ -199,7 +235,11 @@ class DiscoverHomeScreen extends ConsumerWidget {
                         icon: Icons.account_balance_outlined,
                         label: 'Authority Panel',
                         color: AppColors.mutedTeal,
-                        onTap: () => ref.read(authorityPanelOpenProvider.notifier).state = true,
+                        onTap: () =>
+                            ref
+                                    .read(authorityPanelOpenProvider.notifier)
+                                    .state =
+                                true,
                       ),
                     ],
                   ),
@@ -214,11 +254,15 @@ class DiscoverHomeScreen extends ConsumerWidget {
                     return Padding(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                       child: TactilePress(
-                        semanticLabel: 'Open daily time capsule ${capsule.place.name}',
-                        onTap: () => context.push('/place/${capsule.place.slug}'),
+                        semanticLabel:
+                            'Open daily time capsule ${capsule.place.name}',
+                        onTap: () =>
+                            context.push('/place/${capsule.place.slug}'),
                         child: GlassSurface(
                           borderRadius: AppRadii.lgBorder,
-                          borderColor: AppColors.antiqueGold.withValues(alpha: 0.4),
+                          borderColor: AppColors.antiqueGold.withValues(
+                            alpha: 0.4,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -251,14 +295,18 @@ class DiscoverHomeScreen extends ConsumerWidget {
                                   children: [
                                     Text(
                                       capsule.place.name,
-                                      style: Theme.of(context).textTheme.headlineMedium,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.headlineMedium,
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       capsule.teaser,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context).textTheme.bodyMedium,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium,
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
@@ -268,7 +316,9 @@ class DiscoverHomeScreen extends ConsumerWidget {
                                       style: Theme.of(context)
                                           .textTheme
                                           .labelSmall
-                                          ?.copyWith(color: AppColors.antiqueGold),
+                                          ?.copyWith(
+                                            color: AppColors.antiqueGold,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -301,9 +351,7 @@ class DiscoverHomeScreen extends ConsumerWidget {
                       placesAsync.whenOrNull(
                             data: (p) => Text(
                               '${p.total} sourced',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(color: AppColors.antiqueGold),
                             ),
                           ) ??
@@ -330,7 +378,8 @@ class DiscoverHomeScreen extends ConsumerWidget {
                     sliver: SliverList.separated(
                       itemCount: data.items.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, i) => _PlaceCard(summary: data.items[i]),
+                      itemBuilder: (context, i) =>
+                          _PlaceCard(summary: data.items[i]),
                     ),
                   );
                 },
@@ -356,7 +405,9 @@ class DiscoverHomeScreen extends ConsumerWidget {
               // Recommendations with plain-language reasons
               recsAsync.when(
                 data: (recs) {
-                  if (recs.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                  if (recs.isEmpty) {
+                    return const SliverToBoxAdapter(child: SizedBox.shrink());
+                  }
                   return SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 22, 16, 110),
@@ -368,16 +419,23 @@ class DiscoverHomeScreen extends ConsumerWidget {
                             style: Theme.of(context).textTheme.headlineMedium,
                           ),
                           const SizedBox(height: 10),
-                          ...recs.take(3).map(
+                          ...recs
+                              .take(3)
+                              .map(
                                 (r) => Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
                                   child: GlassSurface(
-                                    onTap: () => context.push('/place/${r.placeSummary.place.slug}'),
+                                    onTap: () => context.push(
+                                      '/place/${r.placeSummary.place.slug}',
+                                    ),
                                     padding: const EdgeInsets.all(12),
                                     child: Row(
                                       children: [
                                         HeritageImage(
-                                          url: r.placeSummary.place.coverThumbnailUrl,
+                                          url: r
+                                              .placeSummary
+                                              .place
+                                              .coverThumbnailUrl,
                                           width: 58,
                                           height: 58,
                                           borderRadius: AppRadii.smBorder,
@@ -385,22 +443,29 @@ class DiscoverHomeScreen extends ConsumerWidget {
                                         const SizedBox(width: 12),
                                         Expanded(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Text(
                                                 r.placeSummary.place.name,
-                                                style: Theme.of(context).textTheme.titleMedium,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.titleMedium,
                                               ),
                                               const SizedBox(height: 2),
                                               Text(
                                                 r.reason,
-                                                style: Theme.of(context).textTheme.bodyMedium,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.bodyMedium,
                                               ),
                                             ],
                                           ),
                                         ),
-                                        const Icon(Icons.chevron_right_rounded,
-                                            color: AppColors.textMuted),
+                                        const Icon(
+                                          Icons.chevron_right_rounded,
+                                          color: AppColors.textMuted,
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -411,8 +476,10 @@ class DiscoverHomeScreen extends ConsumerWidget {
                     ),
                   );
                 },
-                loading: () => const SliverToBoxAdapter(child: SizedBox(height: 110)),
-                error: (_, _) => const SliverToBoxAdapter(child: SizedBox(height: 110)),
+                loading: () =>
+                    const SliverToBoxAdapter(child: SizedBox(height: 110)),
+                error: (_, _) =>
+                    const SliverToBoxAdapter(child: SizedBox(height: 110)),
               ),
             ],
           ),
@@ -519,7 +586,9 @@ class _PlaceCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   StatusBadgeChip(
-                    label: HeritageLabels.conditionText(summary.conditionStatus),
+                    label: HeritageLabels.conditionText(
+                      summary.conditionStatus,
+                    ),
                     color: condColor,
                     compact: true,
                   ),
@@ -528,9 +597,18 @@ class _PlaceCard extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 4,
                     children: [
-                      _LayerDotCount(color: AppColors.layerTime, text: '${summary.assetCount} photos'),
-                      _LayerDotCount(color: AppColors.layerStories, text: '${summary.storyCount} stories'),
-                      _LayerDotCount(color: AppColors.layerHidden, text: '${summary.hiddenDetailCount} details'),
+                      _LayerDotCount(
+                        color: AppColors.layerTime,
+                        text: '${summary.assetCount} photos',
+                      ),
+                      _LayerDotCount(
+                        color: AppColors.layerStories,
+                        text: '${summary.storyCount} stories',
+                      ),
+                      _LayerDotCount(
+                        color: AppColors.layerHidden,
+                        text: '${summary.hiddenDetailCount} details',
+                      ),
                     ],
                   ),
                 ],
@@ -554,7 +632,11 @@ class _LayerDotCount extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
         const SizedBox(width: 4),
         Text(text, style: Theme.of(context).textTheme.labelSmall),
       ],

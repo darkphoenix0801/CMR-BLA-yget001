@@ -17,35 +17,32 @@ class SavedCollectionsScreen extends ConsumerStatefulWidget {
       _SavedCollectionsScreenState();
 }
 
-class _SavedCollectionsScreenState extends ConsumerState<SavedCollectionsScreen> {
+class _SavedCollectionsScreenState
+    extends ConsumerState<SavedCollectionsScreen> {
+  Future<List<dynamic>>? _dataFuture;
+  int? _cachedAuthVersion;
+
+  void _refresh() {
+    final repo = ref.read(journeyRepoProvider);
+    setState(() {
+      _dataFuture = Future.wait([repo.getMyCollections(), repo.getMySaved()]);
+    });
+  }
+
   Future<void> _createCollection() async {
-    final ctrl = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.obsidian,
-        title: const Text('New Collection'),
-        content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(hintText: 'e.g. Weekend Heritage Walk'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Create'),
-          ),
-        ],
-      ),
+      builder: (_) => const _NewCollectionDialog(),
     );
     if (name == null || name.isEmpty) return;
     try {
       await ref.read(journeyRepoProvider).createCollection(name, '');
-      if (mounted) setState(() {});
+      if (mounted) _refresh();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(formatApiError(e))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(formatApiError(e))));
       }
     }
   }
@@ -53,11 +50,16 @@ class _SavedCollectionsScreenState extends ConsumerState<SavedCollectionsScreen>
   @override
   Widget build(BuildContext context) {
     final repo = ref.read(journeyRepoProvider);
+    final authVersion = ref.watch(authVersionProvider);
+    if (_dataFuture == null || _cachedAuthVersion != authVersion) {
+      _cachedAuthVersion = authVersion;
+      _dataFuture = Future.wait([repo.getMyCollections(), repo.getMySaved()]);
+    }
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
         child: FutureBuilder(
-          future: Future.wait([repo.getMyCollections(), repo.getMySaved()]),
+          future: _dataFuture,
           builder: (context, snap) {
             if (snap.hasError) {
               return StatePanel(
@@ -81,7 +83,10 @@ class _SavedCollectionsScreenState extends ConsumerState<SavedCollectionsScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Saved', style: Theme.of(context).textTheme.displayMedium),
+                    Text(
+                      'Saved',
+                      style: Theme.of(context).textTheme.displayMedium,
+                    ),
                     IconButton.filledTonal(
                       tooltip: 'New collection',
                       onPressed: _createCollection,
@@ -90,14 +95,18 @@ class _SavedCollectionsScreenState extends ConsumerState<SavedCollectionsScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text('Collections (${collections.length})',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Collections (${collections.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 if (collections.isEmpty)
                   GlassSurface(
                     padding: const EdgeInsets.all(14),
-                    child: Text('Create a collection to organize places and stories.',
-                        style: Theme.of(context).textTheme.bodyMedium),
+                    child: Text(
+                      'Create a collection to organize places and stories.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   )
                 else
                   ...collections.map(
@@ -107,12 +116,16 @@ class _SavedCollectionsScreenState extends ConsumerState<SavedCollectionsScreen>
                         padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
-                            const Icon(Icons.folder_outlined,
-                                color: AppColors.antiqueGold),
+                            const Icon(
+                              Icons.folder_outlined,
+                              color: AppColors.antiqueGold,
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(c.name,
-                                  style: Theme.of(context).textTheme.titleMedium),
+                              child: Text(
+                                c.name,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
                             ),
                           ],
                         ),
@@ -120,14 +133,18 @@ class _SavedCollectionsScreenState extends ConsumerState<SavedCollectionsScreen>
                     ),
                   ),
                 const SizedBox(height: 18),
-                Text('Saved Discoveries (${saved.length})',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Saved Discoveries (${saved.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 if (saved.isEmpty)
                   GlassSurface(
                     padding: const EdgeInsets.all(14),
-                    child: Text('Tap the bookmark icon on any monument to save it here.',
-                        style: Theme.of(context).textTheme.bodyMedium),
+                    child: Text(
+                      'Tap the bookmark icon on any monument to save it here.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   )
                 else
                   ...saved.map(
@@ -137,19 +154,36 @@ class _SavedCollectionsScreenState extends ConsumerState<SavedCollectionsScreen>
                         padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
-                            const Icon(Icons.bookmark_rounded,
-                                color: AppColors.antiqueGold),
+                            const Icon(
+                              Icons.bookmark_rounded,
+                              color: AppColors.antiqueGold,
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text('${s.targetType.name} #${s.targetId}',
-                                  style: Theme.of(context).textTheme.titleMedium),
+                              child: Text(
+                                '${s.targetType.name} #${s.targetId}',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
                             ),
                             IconButton(
                               onPressed: () async {
-                                await repo.removeSaved(s.id!);
-                                if (mounted) setState(() {});
+                                try {
+                                  await repo.removeSaved(s.id!);
+                                  if (mounted) _refresh();
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(formatApiError(e)),
+                                      ),
+                                    );
+                                  }
+                                }
                               },
-                              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                              ),
                             ),
                           ],
                         ),
@@ -161,6 +195,50 @@ class _SavedCollectionsScreenState extends ConsumerState<SavedCollectionsScreen>
           },
         ),
       ),
+    );
+  }
+}
+
+class _NewCollectionDialog extends StatefulWidget {
+  const _NewCollectionDialog();
+
+  @override
+  State<_NewCollectionDialog> createState() => _NewCollectionDialogState();
+}
+
+class _NewCollectionDialogState extends State<_NewCollectionDialog> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.obsidian,
+      title: const Text('New Collection'),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (v) => Navigator.pop(context, v.trim()),
+        decoration: const InputDecoration(
+          hintText: 'e.g. Weekend Heritage Walk',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _ctrl.text.trim()),
+          child: const Text('Create'),
+        ),
+      ],
     );
   }
 }

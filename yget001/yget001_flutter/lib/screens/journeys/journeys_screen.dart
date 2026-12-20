@@ -28,8 +28,10 @@ class JourneysScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Heritage Journeys',
-                        style: Theme.of(context).textTheme.displayMedium),
+                    Text(
+                      'Heritage Journeys',
+                      style: Theme.of(context).textTheme.displayMedium,
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       'Ordered walks with persisted stop progress and route links.',
@@ -46,7 +48,8 @@ class JourneysScreen extends ConsumerWidget {
                     child: StatePanel(
                       icon: Icons.route_outlined,
                       title: 'No journeys available yet',
-                      message: 'Use the Time Orb to plan a custom heritage walk.',
+                      message:
+                          'Use the Time Orb to plan a custom heritage walk.',
                     ),
                   );
                 }
@@ -92,18 +95,28 @@ class JourneysScreen extends ConsumerWidget {
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  Text(j.title,
-                                      style: Theme.of(context).textTheme.headlineMedium),
+                                  Text(
+                                    j.title,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineMedium,
+                                  ),
                                   const SizedBox(height: 4),
-                                  Text(j.subtitle,
-                                      style: Theme.of(context).textTheme.bodyMedium),
+                                  Text(
+                                    j.subtitle,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
                                   const SizedBox(height: 8),
                                   Text(
                                     '${j.durationMinutes} min • ${j.distanceKm.toStringAsFixed(1)} km • ${j.difficulty}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .labelSmall
-                                        ?.copyWith(color: AppColors.antiqueGold),
+                                        ?.copyWith(
+                                          color: AppColors.antiqueGold,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -145,44 +158,65 @@ class JourneyDetailScreen extends ConsumerStatefulWidget {
   final int journeyId;
 
   @override
-  ConsumerState<JourneyDetailScreen> createState() => _JourneyDetailScreenState();
+  ConsumerState<JourneyDetailScreen> createState() =>
+      _JourneyDetailScreenState();
 }
 
 class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
+  Future<dynamic>? _detailFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDetail();
+  }
+
+  @override
+  void didUpdateWidget(covariant JourneyDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.journeyId != widget.journeyId) {
+      _loadDetail();
+    }
+  }
+
+  void _loadDetail() {
+    final loc = ref.read(currentLocationProvider).valueOrNull;
+    _detailFuture = ref
+        .read(journeyRepoProvider)
+        .getJourneyDetail(
+          widget.journeyId,
+          lat: loc?.latitude,
+          lng: loc?.longitude,
+        );
+  }
+
   Future<void> _toggleStop(int stopId) async {
     try {
-      await ref.read(journeyRepoProvider).updateProgress(
-            journeyId: widget.journeyId,
-            completedStopId: stopId,
-          );
+      await ref
+          .read(journeyRepoProvider)
+          .updateProgress(journeyId: widget.journeyId, completedStopId: stopId);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Stop progress saved.')),
-        );
-        setState(() {});
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Stop progress saved.')));
+        setState(_loadDetail);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(formatApiError(e))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(formatApiError(e))));
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final loc = ref.watch(currentLocationProvider).valueOrNull;
-    final future = ref.read(journeyRepoProvider).getJourneyDetail(
-          widget.journeyId,
-          lat: loc?.latitude,
-          lng: loc?.longitude,
-        );
     return Scaffold(
       appBar: AppBar(title: const Text('Journey Details')),
       body: AmbientBackdrop(
         child: FutureBuilder(
-          future: future,
+          future: _detailFuture,
           builder: (context, snap) {
             if (!snap.hasData) {
               if (snap.hasError) {
@@ -200,11 +234,15 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(detail.journey.title,
-                    style: Theme.of(context).textTheme.displayMedium),
+                Text(
+                  detail.journey.title,
+                  style: Theme.of(context).textTheme.displayMedium,
+                ),
                 const SizedBox(height: 6),
-                Text(detail.journey.subtitle,
-                    style: Theme.of(context).textTheme.bodyMedium),
+                Text(
+                  detail.journey.subtitle,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
                 const SizedBox(height: 16),
                 ...detail.stops.map((st) {
                   final p = st.placeSummary.place;
@@ -238,12 +276,18 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(p.name,
-                                        style: Theme.of(context).textTheme.titleMedium),
+                                    Text(
+                                      p.name,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
                                     if (st.distanceFromPreviousMeters != null)
                                       Text(
                                         '${HeritageLabels.formatDistance(st.distanceFromPreviousMeters)} from previous stop',
-                                        style: Theme.of(context).textTheme.labelSmall,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.labelSmall,
                                       ),
                                   ],
                                 ),
@@ -263,22 +307,31 @@ class _JourneyDetailScreenState extends ConsumerState<JourneyDetailScreen> {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Text(st.stop.introNote,
-                              style: Theme.of(context).textTheme.bodyMedium),
+                          Text(
+                            st.stop.introNote,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
                             children: [
                               TextButton.icon(
-                                onPressed: () => context.push('/place/${p.slug}'),
-                                icon: const Icon(Icons.open_in_new_rounded, size: 15),
+                                onPressed: () =>
+                                    context.push('/place/${p.slug}'),
+                                icon: const Icon(
+                                  Icons.open_in_new_rounded,
+                                  size: 15,
+                                ),
                                 label: const Text('Open Profile'),
                               ),
                               TextButton.icon(
                                 onPressed: () => context.push(
                                   '/navigate?lat=${p.latitude}&lng=${p.longitude}&name=${Uri.encodeComponent(p.name)}',
                                 ),
-                                icon: const Icon(Icons.directions_rounded, size: 15),
+                                icon: const Icon(
+                                  Icons.directions_rounded,
+                                  size: 15,
+                                ),
                                 label: const Text('Route'),
                               ),
                             ],

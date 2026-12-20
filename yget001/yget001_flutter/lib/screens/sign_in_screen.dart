@@ -30,6 +30,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   void _updateSignedInState() {
+    if (!mounted) return;
     setState(() {
       _isSignedIn = client.auth.isAuthenticated;
     });
@@ -45,6 +46,8 @@ class _SignInScreenState extends State<SignInScreen> {
             child: SignInWidget(
               client: client,
               onAuthenticated: () {
+                _updateSignedInState();
+                if (!mounted) return;
                 context.showSnackBar(
                   message: 'User authenticated.',
                   backgroundColor: colors.primaryContainer,
@@ -52,6 +55,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 );
               },
               onError: (error) {
+                if (!mounted) return;
                 context.showSnackBar(
                   message: 'Authentication failed: $error',
                   backgroundColor: colors.errorContainer,

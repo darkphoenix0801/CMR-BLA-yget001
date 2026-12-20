@@ -66,7 +66,8 @@ class _StoryVaultScreenState extends ConsumerState<StoryVaultScreen> {
                     return const StatePanel(
                       icon: Icons.auto_stories_outlined,
                       title: 'No stories in this category',
-                      message: 'Switch back to All to read all verified narratives.',
+                      message:
+                          'Switch back to All to read all verified narratives.',
                     );
                   }
                   return ListView.separated(
@@ -97,7 +98,9 @@ class _StoryVaultScreenState extends ConsumerState<StoryVaultScreen> {
                                     spacing: 8,
                                     children: [
                                       StatusBadgeChip(
-                                        label: HeritageLabels.storyCategoryText(s.category),
+                                        label: HeritageLabels.storyCategoryText(
+                                          s.category,
+                                        ),
                                         color: AppColors.layerStories,
                                         compact: true,
                                       ),
@@ -109,11 +112,19 @@ class _StoryVaultScreenState extends ConsumerState<StoryVaultScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  Text(s.title,
-                                      style: Theme.of(context).textTheme.headlineMedium),
+                                  Text(
+                                    s.title,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineMedium,
+                                  ),
                                   const SizedBox(height: 4),
-                                  Text(s.summary,
-                                      style: Theme.of(context).textTheme.bodyMedium),
+                                  Text(
+                                    s.summary,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
                                 ],
                               ),
                             ),
@@ -124,7 +135,9 @@ class _StoryVaultScreenState extends ConsumerState<StoryVaultScreen> {
                   );
                 },
                 loading: () => const Center(
-                  child: CircularProgressIndicator(color: AppColors.antiqueGold),
+                  child: CircularProgressIndicator(
+                    color: AppColors.antiqueGold,
+                  ),
                 ),
                 error: (err, _) => StatePanel(
                   icon: Icons.error_outline_rounded,
@@ -155,6 +168,7 @@ class StoryDetailScreen extends ConsumerStatefulWidget {
 
 class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
   final _scrollCtrl = ScrollController();
+  Future<Story>? _storyFuture;
   double _progress = 0;
   String? _simpleSummary;
   bool _loadingSimple = false;
@@ -162,13 +176,27 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _storyFuture = ref.read(contentRepoProvider).getStory(widget.storyId);
     _scrollCtrl.addListener(() {
-      if (!_scrollCtrl.hasClients || _scrollCtrl.position.maxScrollExtent <= 0) return;
-      setState(() {
-        _progress = (_scrollCtrl.offset / _scrollCtrl.position.maxScrollExtent)
-            .clamp(0.0, 1.0);
-      });
+      if (!_scrollCtrl.hasClients || _scrollCtrl.position.maxScrollExtent <= 0) {
+        return;
+      }
+      final next = (_scrollCtrl.offset / _scrollCtrl.position.maxScrollExtent)
+          .clamp(0.0, 1.0);
+      if ((next - _progress).abs() >= 0.005) {
+        setState(() => _progress = next);
+      }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant StoryDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.storyId != widget.storyId) {
+      _storyFuture = ref.read(contentRepoProvider).getStory(widget.storyId);
+      _simpleSummary = null;
+      _progress = 0;
+    }
   }
 
   @override
@@ -179,11 +207,10 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final future = ref.read(contentRepoProvider).getStory(widget.storyId);
     return Scaffold(
       body: AmbientBackdrop(
         child: FutureBuilder<Story>(
-          future: future,
+          future: _storyFuture,
           builder: (context, snap) {
             if (!snap.hasData) {
               if (snap.hasError) {
@@ -210,7 +237,10 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                       pinned: true,
                       backgroundColor: AppColors.midnightInk,
                       flexibleSpace: FlexibleSpaceBar(
-                        background: HeritageImage(url: s.heroImageUrl, fit: BoxFit.cover),
+                        background: HeritageImage(
+                          url: s.heroImageUrl,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                     SliverPadding(
@@ -222,7 +252,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                             runSpacing: 6,
                             children: [
                               StatusBadgeChip(
-                                label: HeritageLabels.verificationText(s.verificationLabel),
+                                label: HeritageLabels.verificationText(
+                                  s.verificationLabel,
+                                ),
                                 color: AppColors.layerStories,
                                 compact: true,
                               ),
@@ -234,73 +266,121 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                             ],
                           ),
                           const SizedBox(height: 10),
-                          Text(s.title, style: Theme.of(context).textTheme.displayMedium),
+                          Text(
+                            s.title,
+                            style: Theme.of(context).textTheme.displayMedium,
+                          ),
                           const SizedBox(height: 6),
-                          Text('By ${s.authorName}',
-                              style: Theme.of(context).textTheme.labelSmall),
+                          Text(
+                            'By ${s.authorName}',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
                           const SizedBox(height: 14),
                           GlassSurface(
-                            borderColor: AppColors.electricViolet.withValues(alpha: 0.45),
+                            borderColor: AppColors.electricViolet.withValues(
+                              alpha: 0.45,
+                            ),
                             padding: const EdgeInsets.all(12),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Text('Explain It Simply (Footsteps AI)',
-                                        style: TextStyle(fontWeight: FontWeight.w700)),
+                                    const Text(
+                                      'Explain It Simply (Footsteps AI)',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                     TextButton(
                                       onPressed: _loadingSimple
                                           ? null
                                           : () async {
-                                              setState(() => _loadingSimple = true);
+                                              setState(
+                                                () => _loadingSimple = true,
+                                              );
                                               try {
                                                 final ans = await ref
-                                                    .read(civicGuideRepoProvider)
-                                                    .explainStory(storyId: s.id!);
+                                                    .read(
+                                                      civicGuideRepoProvider,
+                                                    )
+                                                    .explainStory(
+                                                      storyId: s.id!,
+                                                    );
                                                 if (mounted) {
-                                                  setState(() => _simpleSummary = ans.answer);
+                                                  setState(
+                                                    () => _simpleSummary =
+                                                        ans.answer,
+                                                  );
                                                 }
                                               } catch (e) {
                                                 if (mounted) {
-                                                  setState(() =>
-                                                      _simpleSummary = formatApiError(e));
+                                                  setState(
+                                                    () => _simpleSummary =
+                                                        formatApiError(e),
+                                                  );
                                                 }
                                               } finally {
                                                 if (mounted) {
-                                                  setState(() => _loadingSimple = false);
+                                                  setState(
+                                                    () =>
+                                                        _loadingSimple = false,
+                                                  );
                                                 }
                                               }
                                             },
-                                      child: Text(_loadingSimple ? 'Reading…' : 'Simplify'),
+                                      child: Text(
+                                        _loadingSimple
+                                            ? 'Reading…'
+                                            : 'Simplify',
+                                      ),
                                     ),
                                   ],
                                 ),
                                 if (_simpleSummary != null)
-                                  Text(_simpleSummary!,
-                                      style: Theme.of(context).textTheme.bodyMedium),
+                                  Text(
+                                    _simpleSummary!,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
                               ],
                             ),
                           ),
                           const SizedBox(height: 16),
-                          Text(s.bodyMarkdown,
-                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.65)),
+                          Text(
+                            s.bodyMarkdown,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyLarge?.copyWith(height: 1.65),
+                          ),
                           const SizedBox(height: 20),
                           GlassSurface(
                             padding: const EdgeInsets.all(12),
                             child: Row(
                               children: [
-                                const Icon(Icons.source_outlined,
-                                    color: AppColors.antiqueGold, size: 18),
+                                const Icon(
+                                  Icons.source_outlined,
+                                  color: AppColors.antiqueGold,
+                                  size: 18,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: Text('Source: ${s.sourceName}',
-                                      style: Theme.of(context).textTheme.bodyMedium),
+                                  child: Text(
+                                    'Source: ${s.sourceName}',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
                                 ),
                                 TextButton(
                                   onPressed: () =>
-                                      EmergencyActions.openExternalUrl(context, s.sourceUrl),
+                                      EmergencyActions.openExternalUrl(
+                                        context,
+                                        s.sourceUrl,
+                                      ),
                                   child: const Text('Open'),
                                 ),
                               ],

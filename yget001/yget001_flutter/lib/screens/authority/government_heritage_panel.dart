@@ -29,18 +29,22 @@ class GovernmentHeritagePanel extends ConsumerStatefulWidget {
 class _GovernmentHeritagePanelState
     extends ConsumerState<GovernmentHeritagePanel> {
   bool _exporting = false;
+  Future<AuthorityDashboardDto>? _dashboardFuture;
+  int? _cachedPlaceId;
+  int? _cachedAuthVersion;
 
   Future<void> _exportPdf(int placeId) async {
     setState(() => _exporting = true);
     try {
-      final export =
-          await ref.read(civicGuideRepoProvider).exportPlaceSummary(placeId);
+      final export = await ref
+          .read(civicGuideRepoProvider)
+          .exportPlaceSummary(placeId);
       await PdfExportService.exportAndPreview(export);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(formatApiError(e))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(formatApiError(e))));
       }
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -50,9 +54,17 @@ class _GovernmentHeritagePanelState
   @override
   Widget build(BuildContext context) {
     final selectedPlaceId = ref.watch(selectedAuthorityPlaceIdProvider);
-    final future = ref
-        .read(civicGuideRepoProvider)
-        .getAuthorityDashboard(selectedPlaceId: selectedPlaceId);
+    final authVersion = ref.watch(authVersionProvider);
+    if (_dashboardFuture == null ||
+        _cachedPlaceId != selectedPlaceId ||
+        _cachedAuthVersion != authVersion) {
+      _cachedPlaceId = selectedPlaceId;
+      _cachedAuthVersion = authVersion;
+      _dashboardFuture = ref
+          .read(civicGuideRepoProvider)
+          .getAuthorityDashboard(selectedPlaceId: selectedPlaceId);
+    }
+    final future = _dashboardFuture!;
 
     return GlassSurface(
       enableBlur: !ref.watch(appSettingsProvider).reduceEffects,
@@ -68,17 +80,24 @@ class _GovernmentHeritagePanelState
               padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
               child: Row(
                 children: [
-                  const Icon(Icons.account_balance_rounded,
-                      color: AppColors.mutedTeal, size: 20),
+                  const Icon(
+                    Icons.account_balance_rounded,
+                    color: AppColors.mutedTeal,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Heritage Authority Panel',
-                            style: Theme.of(context).textTheme.titleMedium),
-                        Text('Role-gated civic oversight • Side Panel',
-                            style: Theme.of(context).textTheme.labelSmall),
+                        Text(
+                          'Heritage Authority Panel',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(
+                          'Role-gated civic oversight • Side Panel',
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
                       ],
                     ),
                   ),
@@ -112,7 +131,9 @@ class _GovernmentHeritagePanelState
                   }
                   if (!snap.hasData) {
                     return const Center(
-                      child: CircularProgressIndicator(color: AppColors.mutedTeal),
+                      child: CircularProgressIndicator(
+                        color: AppColors.mutedTeal,
+                      ),
                     );
                   }
                   final dash = snap.data!;
@@ -125,11 +146,23 @@ class _GovernmentHeritagePanelState
                       // KPI strip
                       Row(
                         children: [
-                          _KpiTile(label: 'Monuments', value: '${dash.totalMonuments}', color: AppColors.antiqueGold),
+                          _KpiTile(
+                            label: 'Monuments',
+                            value: '${dash.totalMonuments}',
+                            color: AppColors.antiqueGold,
+                          ),
                           const SizedBox(width: 6),
-                          _KpiTile(label: 'At Risk', value: '${dash.atRiskCount}', color: AppColors.statusAtRisk),
+                          _KpiTile(
+                            label: 'At Risk',
+                            value: '${dash.atRiskCount}',
+                            color: AppColors.statusAtRisk,
+                          ),
                           const SizedBox(width: 6),
-                          _KpiTile(label: 'Open Reports', value: '${dash.openReportsCount}', color: AppColors.statusNeedsAttention),
+                          _KpiTile(
+                            label: 'Open Reports',
+                            value: '${dash.openReportsCount}',
+                            color: AppColors.statusNeedsAttention,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -138,31 +171,43 @@ class _GovernmentHeritagePanelState
                         GlassSurface(
                           padding: const EdgeInsets.all(12),
                           borderColor: cond != null
-                              ? HeritageLabels.conditionColor(cond.status)
-                                  .withValues(alpha: 0.5)
+                              ? HeritageLabels.conditionColor(
+                                  cond.status,
+                                ).withValues(alpha: 0.5)
                               : null,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
-                                    child: Text(place.name,
-                                        style: Theme.of(context).textTheme.titleLarge),
+                                    child: Text(
+                                      place.name,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleLarge,
+                                    ),
                                   ),
                                   if (cond != null)
                                     StatusBadgeChip(
-                                      label: HeritageLabels.conditionText(cond.status),
-                                      color: HeritageLabels.conditionColor(cond.status),
+                                      label: HeritageLabels.conditionText(
+                                        cond.status,
+                                      ),
+                                      color: HeritageLabels.conditionColor(
+                                        cond.status,
+                                      ),
                                       compact: true,
                                     ),
                                 ],
                               ),
                               const SizedBox(height: 6),
                               if (cond != null) ...[
-                                Text(cond.summary,
-                                    style: Theme.of(context).textTheme.bodyMedium),
+                                Text(
+                                  cond.summary,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
                                 const SizedBox(height: 4),
                                 Text(
                                   'Source: ${cond.sourceName} (${cond.assessedDate})',
@@ -180,10 +225,15 @@ class _GovernmentHeritagePanelState
                                   onPressed: _exporting
                                       ? null
                                       : () => _exportPdf(place.id!),
-                                  icon: const Icon(Icons.picture_as_pdf_rounded, size: 17),
-                                  label: Text(_exporting
-                                      ? 'Generating PDF…'
-                                      : 'Export Official Summary (PDF)'),
+                                  icon: const Icon(
+                                    Icons.picture_as_pdf_rounded,
+                                    size: 17,
+                                  ),
+                                  label: Text(
+                                    _exporting
+                                        ? 'Generating PDF…'
+                                        : 'Export Official Summary (PDF)',
+                                  ),
                                 ),
                               ),
                             ],
@@ -206,16 +256,23 @@ class _GovernmentHeritagePanelState
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Expanded(
-                                        child: Text(pm.title,
-                                            style: const TextStyle(
-                                                fontWeight: FontWeight.w700, fontSize: 12.5)),
+                                        child: Text(
+                                          pm.title,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 12.5,
+                                          ),
+                                        ),
                                       ),
                                       StatusBadgeChip(
                                         label: pm.status.name,
-                                        color: pm.reviewState == ReviewState.official
+                                        color:
+                                            pm.reviewState ==
+                                                ReviewState.official
                                             ? AppColors.mutedTeal
                                             : AppColors.statusNeedsAttention,
                                         compact: true,
@@ -223,8 +280,12 @@ class _GovernmentHeritagePanelState
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(pm.description,
-                                      style: Theme.of(context).textTheme.labelSmall),
+                                  Text(
+                                    pm.description,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelSmall,
+                                  ),
                                   const SizedBox(height: 4),
                                   Text(
                                     'Dept: ${pm.responsibleDepartment} • ${pm.reviewState == ReviewState.official ? "Official citation" : "Pending official review"}',
@@ -242,15 +303,18 @@ class _GovernmentHeritagePanelState
                         const SizedBox(height: 12),
                         // Historical Timeline Comparison Strip (visual only)
                         if (dash.timelineAssets.isNotEmpty) ...[
-                          Text('Archival Comparison Strip (Visual Only)',
-                              style: Theme.of(context).textTheme.titleMedium),
+                          Text(
+                            'Archival Comparison Strip (Visual Only)',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                           const SizedBox(height: 6),
                           SizedBox(
                             height: 86,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               itemCount: dash.timelineAssets.length,
-                              separatorBuilder: (_, _) => const SizedBox(width: 8),
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 8),
                               itemBuilder: (context, i) {
                                 final a = dash.timelineAssets[i];
                                 return Column(
@@ -262,8 +326,12 @@ class _GovernmentHeritagePanelState
                                       borderRadius: AppRadii.smBorder,
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(a.yearLabel,
-                                        style: Theme.of(context).textTheme.labelSmall),
+                                    Text(
+                                      a.yearLabel,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.labelSmall,
+                                    ),
                                   ],
                                 );
                               },
@@ -273,12 +341,16 @@ class _GovernmentHeritagePanelState
                         ],
 
                         // Incoming citizen damage reports
-                        Text('Citizen Reports (${dash.recentReports.length})',
-                            style: Theme.of(context).textTheme.titleMedium),
+                        Text(
+                          'Citizen Reports (${dash.recentReports.length})',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 6),
                         if (dash.recentReports.isEmpty)
-                          Text('No citizen damage reports filed for this monument.',
-                              style: Theme.of(context).textTheme.bodyMedium)
+                          Text(
+                            'No citizen damage reports filed for this monument.',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          )
                         else
                           ...dash.recentReports.map(
                             (r) => Padding(
@@ -289,20 +361,34 @@ class _GovernmentHeritagePanelState
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(HeritageLabels.damageCategoryText(r.category),
-                                            style: const TextStyle(fontWeight: FontWeight.w700)),
+                                        Text(
+                                          HeritageLabels.damageCategoryText(
+                                            r.category,
+                                          ),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
                                         StatusBadgeChip(
-                                          label: HeritageLabels.reportStatusText(r.status),
+                                          label:
+                                              HeritageLabels.reportStatusText(
+                                                r.status,
+                                              ),
                                           color: AppColors.antiqueGold,
                                           compact: true,
                                         ),
                                       ],
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(r.description,
-                                        style: Theme.of(context).textTheme.bodyMedium),
+                                    Text(
+                                      r.description,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -311,10 +397,14 @@ class _GovernmentHeritagePanelState
 
                         const SizedBox(height: 12),
                         // Audit log
-                        Text('Recent Audit Log (${dash.recentAuditLogs.length})',
-                            style: Theme.of(context).textTheme.titleMedium),
+                        Text(
+                          'Recent Audit Log (${dash.recentAuditLogs.length})',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 6),
-                        ...dash.recentAuditLogs.take(5).map(
+                        ...dash.recentAuditLogs
+                            .take(5)
+                            .map(
                               (l) => Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Text(
@@ -337,7 +427,11 @@ class _GovernmentHeritagePanelState
 }
 
 class _KpiTile extends StatelessWidget {
-  const _KpiTile({required this.label, required this.value, required this.color});
+  const _KpiTile({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
@@ -353,12 +447,18 @@ class _KpiTile extends StatelessWidget {
           children: [
             Text(
               value,
-              style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                color: color,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-            Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
           ],
         ),
       ),

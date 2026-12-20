@@ -61,7 +61,9 @@ class MemoryLayersScreen extends ConsumerWidget {
                         runSpacing: 4,
                         children: [
                           StatusBadgeChip(
-                            label: HeritageLabels.verificationText(m.verificationLabel),
+                            label: HeritageLabels.verificationText(
+                              m.verificationLabel,
+                            ),
                             color: AppColors.layerMemories,
                             compact: true,
                           ),
@@ -80,25 +82,39 @@ class MemoryLayersScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text(m.title, style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        m.title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 4),
-                      Text(m.description, style: Theme.of(context).textTheme.bodyMedium),
+                      Text(
+                        m.description,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                       const SizedBox(height: 8),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('— ${m.displayAuthor}',
-                              style: Theme.of(context).textTheme.labelSmall),
+                          Text(
+                            '— ${m.displayAuthor}',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
                           TextButton(
                             onPressed: () async {
                               try {
-                                await ref.read(contentRepoProvider).reportMemory(
+                                await ref
+                                    .read(contentRepoProvider)
+                                    .reportMemory(
                                       m.id!,
                                       'Needs moderator review',
                                     );
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Memory flagged for moderation.')),
+                                    const SnackBar(
+                                      content: Text(
+                                        'Memory flagged for moderation.',
+                                      ),
+                                    ),
                                   );
                                 }
                               } catch (e) {
@@ -137,112 +153,167 @@ class MemoryLayersScreen extends ConsumerWidget {
     WidgetRef ref,
     Place place,
   ) async {
-    final titleCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
-    final yearCtrl = TextEditingController();
-    final nameCtrl = TextEditingController();
-    var pref = AttributionPreference.publicName;
-
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-          child: GlassSurface(
-            enableBlur: true,
-            blurSigma: 18,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
-            padding: const EdgeInsets.all(20),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Share a Memory — ${place.name}',
-                      style: Theme.of(ctx).textTheme.titleLarge),
-                  const SizedBox(height: 6),
-                  Text(
-                    'All submissions remain hidden until approved by a moderator.',
-                    style: Theme.of(ctx).textTheme.labelSmall,
+      builder: (_) => _AddMemorySheet(place: place, hostContext: context),
+    );
+  }
+}
+
+class _AddMemorySheet extends ConsumerStatefulWidget {
+  const _AddMemorySheet({required this.place, required this.hostContext});
+
+  final Place place;
+  final BuildContext hostContext;
+
+  @override
+  ConsumerState<_AddMemorySheet> createState() => _AddMemorySheetState();
+}
+
+class _AddMemorySheetState extends ConsumerState<_AddMemorySheet> {
+  final _titleCtrl = TextEditingController();
+  final _descCtrl = TextEditingController();
+  final _yearCtrl = TextEditingController();
+  final _nameCtrl = TextEditingController();
+  var _pref = AttributionPreference.publicName;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _titleCtrl.dispose();
+    _descCtrl.dispose();
+    _yearCtrl.dispose();
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_titleCtrl.text.trim().length < 3 ||
+        _descCtrl.text.trim().length < 10) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Enter a title (3+ chars) and recollection (10+ chars).',
+          ),
+        ),
+      );
+      return;
+    }
+    setState(() => _submitting = true);
+    try {
+      await ref
+          .read(contentRepoProvider)
+          .submitMemory(
+            placeId: widget.place.id!,
+            title: _titleCtrl.text.trim(),
+            description: _descCtrl.text.trim(),
+            approximateYear: _yearCtrl.text.trim(),
+            attributionPreference: _pref,
+            displayName: _nameCtrl.text.trim(),
+          );
+      if (mounted) {
+        Navigator.of(context).pop();
+        if (widget.hostContext.mounted) {
+          ScaffoldMessenger.of(widget.hostContext).showSnackBar(
+            const SnackBar(
+              content: Text('Memory submitted and queued for moderation.'),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(formatApiError(e))));
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: GlassSurface(
+        enableBlur: !ref.watch(appSettingsProvider).reduceEffects,
+        blurSigma: 18,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadii.lg),
+        ),
+        padding: const EdgeInsets.all(20),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Share a Memory — ${widget.place.name}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'All submissions remain hidden until approved by a moderator.',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _titleCtrl,
+                decoration: const InputDecoration(labelText: 'Memory title'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _yearCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Approximate year (optional)',
+                  hintText: 'e.g. 1980s',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _descCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Your recollection',
+                ),
+              ),
+              const SizedBox(height: 10),
+              SegmentedButton<AttributionPreference>(
+                segments: const [
+                  ButtonSegment(
+                    value: AttributionPreference.publicName,
+                    label: Text('Public name'),
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: titleCtrl,
-                    decoration: const InputDecoration(labelText: 'Memory title'),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: yearCtrl,
-                    decoration: const InputDecoration(
-                        labelText: 'Approximate year (optional)', hintText: 'e.g. 1980s'),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: descCtrl,
-                    maxLines: 3,
-                    decoration: const InputDecoration(labelText: 'Your recollection'),
-                  ),
-                  const SizedBox(height: 10),
-                  SegmentedButton<AttributionPreference>(
-                    segments: const [
-                      ButtonSegment(
-                        value: AttributionPreference.publicName,
-                        label: Text('Public name'),
-                      ),
-                      ButtonSegment(
-                        value: AttributionPreference.anonymous,
-                        label: Text('Anonymous'),
-                      ),
-                    ],
-                    selected: {pref},
-                    onSelectionChanged: (s) => setSheetState(() => pref = s.first),
-                  ),
-                  if (pref == AttributionPreference.publicName) ...[
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: nameCtrl,
-                      decoration: const InputDecoration(labelText: 'Display name'),
-                    ),
-                  ],
-                  const SizedBox(height: 14),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.electricViolet,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () async {
-                      try {
-                        await ref.read(contentRepoProvider).submitMemory(
-                              placeId: place.id!,
-                              title: titleCtrl.text,
-                              description: descCtrl.text,
-                              approximateYear: yearCtrl.text,
-                              attributionPreference: pref,
-                              displayName: nameCtrl.text,
-                            );
-                        if (ctx.mounted) {
-                          Navigator.of(ctx).pop();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Memory submitted and queued for moderation.'),
-                            ),
-                          );
-                        }
-                      } catch (e) {
-                        if (ctx.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(formatApiError(e))),
-                          );
-                        }
-                      }
-                    },
-                    child: const Text('Submit for Moderation'),
+                  ButtonSegment(
+                    value: AttributionPreference.anonymous,
+                    label: Text('Anonymous'),
                   ),
                 ],
+                selected: {_pref},
+                onSelectionChanged: (s) => setState(() => _pref = s.first),
               ),
-            ),
+              if (_pref == AttributionPreference.publicName) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Display name'),
+                ),
+              ],
+              const SizedBox(height: 14),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.electricViolet,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: _submitting ? null : _submit,
+                child: Text(
+                  _submitting ? 'Submitting…' : 'Submit for Moderation',
+                ),
+              ),
+            ],
           ),
         ),
       ),

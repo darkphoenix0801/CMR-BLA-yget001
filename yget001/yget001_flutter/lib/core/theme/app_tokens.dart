@@ -89,4 +89,71 @@ class AppConfig {
   static const String osmTileUrl =
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   static const String osmAttribution = 'Data from OpenStreetMap contributors';
+
+  /// Heritage Dark Atlas map filter — deep slate land (#1E2327), sapphire water (#2A3D54),
+  /// sage parks (#163832), muted antique-gold/bronze roads, and crisp parchment labels.
+  static const List<double> mapMatrixMidnight = [
+    0.18,
+    -0.78,
+    -0.28,
+    0,
+    238,
+    -0.26,
+    -0.12,
+    -0.42,
+    0,
+    224,
+    -0.46,
+    -0.46,
+    0.14,
+    0,
+    228,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ];
+
+  /// Warm Parchment Heritage Atlas map filter — soft antique cream & olive tones.
+  static const List<double> mapMatrixParchment = [
+    0.92,
+    0.06,
+    0.02,
+    0,
+    -6,
+    0.04,
+    0.86,
+    0.04,
+    0,
+    -10,
+    0.02,
+    0.08,
+    0.68,
+    0,
+    -14,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ];
+
+  static List<double>? mapColorMatrixForStyle(String style) => switch (style) {
+    'midnight' => mapMatrixMidnight,
+    'parchment' => mapMatrixParchment,
+    _ => null,
+  };
+
+  static String mapStyleLabel(String style) => switch (style) {
+    'midnight' => 'Midnight Atlas',
+    'parchment' => 'Warm Parchment',
+    _ => 'Classic Map',
+  };
+
+  static String nextMapStyle(String current) => switch (current) {
+    'midnight' => 'parchment',
+    'parchment' => 'classic',
+    _ => 'midnight',
+  };
 }

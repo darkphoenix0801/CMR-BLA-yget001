@@ -18,7 +18,8 @@ class ConditionReportScreen extends ConsumerStatefulWidget {
   final String slug;
 
   @override
-  ConsumerState<ConditionReportScreen> createState() => _ConditionReportScreenState();
+  ConsumerState<ConditionReportScreen> createState() =>
+      _ConditionReportScreenState();
 }
 
 class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
@@ -36,14 +37,18 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
   Future<void> _submitReport(Place place) async {
     if (_descCtrl.text.trim().length < 10) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please describe the issue (at least 10 characters).')),
+        const SnackBar(
+          content: Text('Please describe the issue (at least 10 characters).'),
+        ),
       );
       return;
     }
     setState(() => _submitting = true);
     try {
       final loc = ref.read(currentLocationProvider).valueOrNull;
-      await ref.read(civicGuideRepoProvider).submitDamageReport(
+      await ref
+          .read(civicGuideRepoProvider)
+          .submitDamageReport(
             placeId: place.id!,
             category: _category,
             description: _descCtrl.text,
@@ -55,16 +60,18 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Report submitted to moderation & Government Heritage Panel.'),
+            content: Text(
+              'Report submitted to moderation & Government Heritage Panel.',
+            ),
           ),
         );
         setState(() {});
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(formatApiError(e))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(formatApiError(e))));
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -96,8 +103,10 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(bundle.place.name,
-                                style: Theme.of(context).textTheme.headlineMedium),
+                            child: Text(
+                              bundle.place.name,
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
                           ),
                           StatusBadgeChip(
                             label: HeritageLabels.conditionText(status),
@@ -114,15 +123,16 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Source: ${cond?.sourceName ?? "None"} • Assessed: ${cond?.assessedDate ?? "Unassessed"}',
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelSmall
-                            ?.copyWith(color: AppColors.antiqueGold),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: AppColors.antiqueGold,
+                        ),
                       ),
                       if (cond != null)
                         TextButton.icon(
-                          onPressed: () =>
-                              EmergencyActions.openExternalUrl(context, cond.sourceUrl),
+                          onPressed: () => EmergencyActions.openExternalUrl(
+                            context,
+                            cond.sourceUrl,
+                          ),
                           icon: const Icon(Icons.open_in_new_rounded, size: 15),
                           label: const Text('View source'),
                         ),
@@ -131,7 +141,10 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
                 ),
 
                 const SizedBox(height: 18),
-                Text('What You Can Do', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  'What You Can Do',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 8),
                 ...bundle.visitorAdvisories.map(
                   (adv) => Padding(
@@ -141,20 +154,31 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.check_circle_outline_rounded,
-                              color: AppColors.mutedTeal, size: 18),
+                          const Icon(
+                            Icons.check_circle_outline_rounded,
+                            color: AppColors.mutedTeal,
+                            size: 18,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(adv.title,
-                                    style: Theme.of(context).textTheme.titleMedium),
+                                Text(
+                                  adv.title,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
+                                ),
                                 const SizedBox(height: 2),
-                                Text(adv.detail,
-                                    style: Theme.of(context).textTheme.bodyMedium),
-                                Text(adv.sourceLabel,
-                                    style: Theme.of(context).textTheme.labelSmall),
+                                Text(
+                                  adv.detail,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                Text(
+                                  adv.sourceLabel,
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
                               ],
                             ),
                           ),
@@ -165,8 +189,10 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
                 ),
 
                 const SizedBox(height: 18),
-                Text('Report Visible Damage',
-                    style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  'Report Visible Damage',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 8),
                 GlassSurface(
                   padding: const EdgeInsets.all(14),
@@ -176,16 +202,21 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
                       DropdownButtonFormField<DamageCategory>(
                         initialValue: _category,
                         dropdownColor: AppColors.obsidian,
-                        decoration: const InputDecoration(labelText: 'Issue category'),
+                        decoration: const InputDecoration(
+                          labelText: 'Issue category',
+                        ),
                         items: DamageCategory.values
                             .map(
                               (c) => DropdownMenuItem(
                                 value: c,
-                                child: Text(HeritageLabels.damageCategoryText(c)),
+                                child: Text(
+                                  HeritageLabels.damageCategoryText(c),
+                                ),
                               ),
                             )
                             .toList(),
-                        onChanged: (v) => setState(() => _category = v ?? _category),
+                        onChanged: (v) =>
+                            setState(() => _category = v ?? _category),
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -193,14 +224,16 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
                         maxLines: 3,
                         decoration: const InputDecoration(
                           labelText: 'Describe location & observation',
-                          hintText: 'e.g. Vertical hairline crack near lower west arch',
+                          hintText:
+                              'e.g. Vertical hairline crack near lower west arch',
                         ),
                       ),
                       const SizedBox(height: 8),
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
                         value: _stripExif,
-                        onChanged: (v) => setState(() => _stripExif = v ?? true),
+                        onChanged: (v) =>
+                            setState(() => _stripExif = v ?? true),
                         title: const Text(
                           'Strip camera EXIF GPS metadata before storing photo',
                           style: TextStyle(fontSize: 13),
@@ -208,9 +241,13 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
                       ),
                       const SizedBox(height: 8),
                       FilledButton.icon(
-                        onPressed: _submitting ? null : () => _submitReport(bundle.place),
+                        onPressed: _submitting
+                            ? null
+                            : () => _submitReport(bundle.place),
                         icon: const Icon(Icons.send_rounded, size: 18),
-                        label: Text(_submitting ? 'Submitting…' : 'Submit Issue Report'),
+                        label: Text(
+                          _submitting ? 'Submitting…' : 'Submit Issue Report',
+                        ),
                       ),
                     ],
                   ),
@@ -237,6 +274,7 @@ class _ConditionReportScreenState extends ConsumerState<ConditionReportScreen> {
 class _MyReportsTrail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(authVersionProvider);
     return FutureBuilder<List<DamageReport>>(
       future: ref.read(civicGuideRepoProvider).getMyReports(),
       builder: (context, snap) {
@@ -254,8 +292,10 @@ class _MyReportsTrail extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('My Submitted Reports Trail',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'My Submitted Reports Trail',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             ...reports.map(
               (r) => Padding(
@@ -268,8 +308,10 @@ class _MyReportsTrail extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(HeritageLabels.damageCategoryText(r.category),
-                              style: Theme.of(context).textTheme.titleMedium),
+                          Text(
+                            HeritageLabels.damageCategoryText(r.category),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                           StatusBadgeChip(
                             label: HeritageLabels.reportStatusText(r.status),
                             color: AppColors.antiqueGold,
@@ -278,13 +320,16 @@ class _MyReportsTrail extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(r.description, style: Theme.of(context).textTheme.bodyMedium),
+                      Text(
+                        r.description,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                       if (r.officialNote != null)
-                        Text('Authority note: ${r.officialNote}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(color: AppColors.mutedTeal)),
+                        Text(
+                          'Authority note: ${r.officialNote}',
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(color: AppColors.mutedTeal),
+                        ),
                     ],
                   ),
                 ),

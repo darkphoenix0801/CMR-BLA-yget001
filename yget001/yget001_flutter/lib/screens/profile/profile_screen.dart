@@ -17,6 +17,67 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  late bool _startedUnauthenticated;
+  bool _closedAfterLogin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _startedUnauthenticated = !client.auth.isAuthenticated;
+    client.auth.authInfoListenable.addListener(_onAuthChanged);
+  }
+
+  @override
+  void dispose() {
+    client.auth.authInfoListenable.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() {
+    if (!mounted) return;
+    if (client.auth.isAuthenticated) {
+      if (_startedUnauthenticated) {
+        _completeSignInAndClose();
+      } else {
+        setState(() {});
+      }
+    } else {
+      _startedUnauthenticated = true;
+      _closedAfterLogin = false;
+      setState(() {});
+    }
+  }
+
+  void _completeSignInAndClose() {
+    if (_closedAfterLogin || !mounted) return;
+    _closedAfterLogin = true;
+    ref.read(authVersionProvider.notifier).state++;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?.showSnackBar(
+      const SnackBar(
+        duration: Duration(seconds: 2),
+        content: Text('Signed in successfully.'),
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (context.canPop()) {
+        context.pop(true);
+      } else {
+        context.go('/discover');
+      }
+    });
+  }
+
+  void _closeAndOpenAuthorityPanel() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/discover');
+    }
+    ref.read(authorityPanelOpenProvider.notifier).state = true;
+  }
+
   @override
   Widget build(BuildContext context) {
     final authed = client.auth.isAuthenticated;
@@ -33,7 +94,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Sign In', style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                      'Sign In',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       'Sign in to submit community memories, unknown-area pins, damage reports, and save collections. Exploration works without an account.',
@@ -50,8 +114,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   padding: const EdgeInsets.all(12),
                   child: SignInWidget(
                     client: client,
-                    onAuthenticated: () => setState(() {}),
+                    onAuthenticated: _completeSignInAndClose,
                     onError: (err) {
+                      if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('Sign-in failed: $err')),
                       );
@@ -68,24 +133,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     const CircleAvatar(
                       radius: 26,
                       backgroundColor: AppColors.antiqueGold,
-                      child: Icon(Icons.person_rounded, color: AppColors.midnightInk),
+                      child: Icon(
+                        Icons.person_rounded,
+                        color: AppColors.midnightInk,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Signed In',
-                              style: Theme.of(context).textTheme.titleLarge),
-                          Text('Account synced with Footsteps Serverpod backend',
-                              style: Theme.of(context).textTheme.labelSmall),
+                          Text(
+                            'Signed In',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          Text(
+                            'Account synced with Footsteps Serverpod backend',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
                         ],
                       ),
                     ),
                     TextButton(
                       onPressed: () async {
                         await client.auth.signOutDevice();
-                        if (mounted) setState(() {});
+                        if (!mounted) return;
+                        ref.read(authVersionProvider.notifier).state++;
+                        setState(() {});
                       },
                       child: const Text('Sign Out'),
                     ),
@@ -95,19 +169,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ],
             const SizedBox(height: 16),
             GlassSurface(
-              onTap: () {
-                Navigator.of(context).pop();
-                ref.read(authorityPanelOpenProvider.notifier).state = true;
-              },
+              onTap: _closeAndOpenAuthorityPanel,
               padding: const EdgeInsets.all(14),
               borderColor: AppColors.mutedTeal.withValues(alpha: 0.4),
               child: const Row(
                 children: [
-                  Icon(Icons.account_balance_outlined, color: AppColors.mutedTeal),
+                  Icon(
+                    Icons.account_balance_outlined,
+                    color: AppColors.mutedTeal,
+                  ),
                   SizedBox(width: 12),
                   Expanded(
-                    child: Text('Open Government Heritage Panel (Side Panel)',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(
+                      'Open Government Heritage Panel (Side Panel)',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                   Icon(Icons.chevron_right_rounded),
                 ],
@@ -122,8 +198,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   Icon(Icons.verified_outlined, color: AppColors.antiqueGold),
                   SizedBox(width: 12),
                   Expanded(
-                    child: Text('Authenticity Center & Attributions',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(
+                      'Authenticity Center & Attributions',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                   Icon(Icons.chevron_right_rounded),
                 ],
@@ -138,8 +216,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   Icon(Icons.settings_outlined, color: AppColors.softCyan),
                   SizedBox(width: 12),
                   Expanded(
-                    child: Text('Settings & Privacy',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(
+                      'Settings & Privacy',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                   Icon(Icons.chevron_right_rounded),
                 ],

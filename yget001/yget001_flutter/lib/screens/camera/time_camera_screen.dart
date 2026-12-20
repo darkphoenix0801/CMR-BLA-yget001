@@ -90,11 +90,13 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final ctrl = _controller;
-    if (ctrl == null || !ctrl.value.isInitialized) return;
     if (state == AppLifecycleState.inactive) {
-      ctrl.dispose();
-      _cameraReady = false;
-    } else if (state == AppLifecycleState.resumed) {
+      if (ctrl != null) {
+        _controller = null;
+        _cameraReady = false;
+        ctrl.dispose();
+      }
+    } else if (state == AppLifecycleState.resumed && ctrl == null) {
       _initCamera(_camIdx);
     }
   }
@@ -155,7 +157,8 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
               else if (!_sideBySide)
                 _CameraFallback(
                   message: _cameraError ?? 'Initializing camera…',
-                  onOpenComparison: () => context.push('/comparison/$targetSlug'),
+                  onOpenComparison: () =>
+                      context.push('/comparison/$targetSlug'),
                 ),
 
               // Mode A: Historical overlay
@@ -183,7 +186,10 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
-                                HeritageImage(url: asset.imageUrl, fit: BoxFit.cover),
+                                HeritageImage(
+                                  url: asset.imageUrl,
+                                  fit: BoxFit.cover,
+                                ),
                                 Positioned(
                                   top: 8,
                                   left: 8,
@@ -210,7 +216,9 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
                                     child: Text(
                                       'Live camera preview unavailable',
                                       textAlign: TextAlign.center,
-                                      style: Theme.of(context).textTheme.bodyMedium,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium,
                                     ),
                                   ),
                           ),
@@ -223,20 +231,35 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
               // Top chrome
               SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   child: Row(
                     children: [
                       IconButton.filledTonal(
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.black.withValues(alpha: 0.55),
                         ),
-                        onPressed: () => context.pop(),
-                        icon: const Icon(Icons.close_rounded, color: Colors.white),
+                        onPressed: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go('/discover');
+                          }
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: GlassSurface(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           borderRadius: AppRadii.pillBorder,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -265,22 +288,32 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
                       if (_cameraReady) ...[
                         IconButton.filledTonal(
                           style: IconButton.styleFrom(
-                            backgroundColor: Colors.black.withValues(alpha: 0.55),
+                            backgroundColor: Colors.black.withValues(
+                              alpha: 0.55,
+                            ),
                           ),
                           onPressed: _toggleFlash,
                           icon: Icon(
-                            _flashOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-                            color: _flashOn ? AppColors.antiqueGold : Colors.white,
+                            _flashOn
+                                ? Icons.flash_on_rounded
+                                : Icons.flash_off_rounded,
+                            color: _flashOn
+                                ? AppColors.antiqueGold
+                                : Colors.white,
                           ),
                         ),
                         if (_cameras.length > 1)
                           IconButton.filledTonal(
                             style: IconButton.styleFrom(
-                              backgroundColor: Colors.black.withValues(alpha: 0.55),
+                              backgroundColor: Colors.black.withValues(
+                                alpha: 0.55,
+                              ),
                             ),
                             onPressed: () => _initCamera(_camIdx + 1),
-                            icon: const Icon(Icons.flip_camera_android_rounded,
-                                color: Colors.white),
+                            icon: const Icon(
+                              Icons.flip_camera_android_rounded,
+                              color: Colors.white,
+                            ),
                           ),
                       ],
                     ],
@@ -304,11 +337,11 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (_captureStatus != null) ...[
-                          Text(_captureStatus!,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(color: AppColors.mutedTeal)),
+                          Text(
+                            _captureStatus!,
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(color: AppColors.mutedTeal),
+                          ),
                           const SizedBox(height: 6),
                         ],
                         // Period selector chips
@@ -318,7 +351,8 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               itemCount: assets.length,
-                              separatorBuilder: (_, _) => const SizedBox(width: 8),
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 8),
                               itemBuilder: (context, i) => ChoiceChip(
                                 label: Text(assets[i].yearLabel),
                                 selected: _selectedAssetIdx == i,
@@ -333,16 +367,22 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              const Text('Overlay', style: TextStyle(fontSize: 12)),
+                              const Text(
+                                'Overlay',
+                                style: TextStyle(fontSize: 12),
+                              ),
                               Expanded(
                                 child: Slider(
                                   value: _overlayOpacity,
                                   activeColor: AppColors.antiqueGold,
-                                  onChanged: (v) => setState(() => _overlayOpacity = v),
+                                  onChanged: (v) =>
+                                      setState(() => _overlayOpacity = v),
                                 ),
                               ),
-                              Text('${(_overlayOpacity * 100).round()}%',
-                                  style: const TextStyle(fontSize: 12)),
+                              Text(
+                                '${(_overlayOpacity * 100).round()}%',
+                                style: const TextStyle(fontSize: 12),
+                              ),
                             ],
                           ),
                         ],
@@ -359,7 +399,9 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
                                     : Icons.view_column_rounded,
                                 size: 18,
                               ),
-                              label: Text(_sideBySide ? 'Overlay' : 'Side-by-Side'),
+                              label: Text(
+                                _sideBySide ? 'Overlay' : 'Side-by-Side',
+                              ),
                             ),
                             FilledButton.icon(
                               style: FilledButton.styleFrom(
@@ -372,18 +414,28 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
                               ),
                               onPressed: () {
                                 HapticFeedback.mediumImpact();
-                                setState(() => _timeRevealActive = !_timeRevealActive);
+                                setState(
+                                  () => _timeRevealActive = !_timeRevealActive,
+                                );
                               },
-                              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                              icon: const Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 18,
+                              ),
                               label: Text(
-                                _timeRevealActive ? 'Hide Reveal' : 'Time Reveal',
+                                _timeRevealActive
+                                    ? 'Hide Reveal'
+                                    : 'Time Reveal',
                               ),
                             ),
                             IconButton(
-                              tooltip: _cameraReady ? 'Capture' : 'Open comparison',
+                              tooltip: _cameraReady
+                                  ? 'Capture'
+                                  : 'Open comparison',
                               onPressed: _cameraReady
                                   ? _captureFrame
-                                  : () => context.push('/comparison/$targetSlug'),
+                                  : () =>
+                                        context.push('/comparison/$targetSlug'),
                               icon: Icon(
                                 _cameraReady
                                     ? Icons.camera_rounded
@@ -414,7 +466,10 @@ class _TimeCameraScreenState extends ConsumerState<TimeCameraScreen>
 }
 
 class _CameraFallback extends StatelessWidget {
-  const _CameraFallback({required this.message, required this.onOpenComparison});
+  const _CameraFallback({
+    required this.message,
+    required this.onOpenComparison,
+  });
 
   final String message;
   final VoidCallback onOpenComparison;
@@ -430,14 +485,22 @@ class _CameraFallback extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.no_photography_outlined,
-                color: AppColors.antiqueGold, size: 42),
+            const Icon(
+              Icons.no_photography_outlined,
+              color: AppColors.antiqueGold,
+              size: 42,
+            ),
             const SizedBox(height: 12),
-            Text('Camera Unavailable', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Camera Unavailable',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
             const SizedBox(height: 14),
             FilledButton.icon(
               onPressed: onOpenComparison,

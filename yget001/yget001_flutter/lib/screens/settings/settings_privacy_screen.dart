@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:yget001_client/yget001_client.dart';
 
 import '../../core/errors/error_formatter.dart';
 import '../../core/theme/app_tokens.dart';

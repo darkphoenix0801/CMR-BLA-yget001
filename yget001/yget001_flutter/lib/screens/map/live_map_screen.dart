@@ -10,9 +10,10 @@ import '../../core/theme/app_tokens.dart';
 import '../../providers/app_providers.dart';
 import '../../widgets/glass/glass_surface.dart';
 import '../../widgets/glass/heritage_badges.dart';
+import '../../widgets/map/heritage_map_tile_layer.dart';
 import '../emergency/nearby_help_sheet.dart';
 
-/// Screen 4: Live Explore Map — OpenStreetMap tiles (dark desaturated matrix),
+/// Screen 4: Live Explore Map — OpenStreetMap tiles (Heritage Atlas palettes),
 /// live blue-dot position + accuracy ring, layer toggles (Heritage, Hidden, Emergency, Pins),
 /// and frosted bottom preview sheet.
 class LiveMapScreen extends ConsumerStatefulWidget {
@@ -43,7 +44,9 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     });
     try {
       final loc = await ref.read(currentLocationProvider.future);
-      final markers = await ref.read(mapEmergencyRepoProvider).getMapMarkers(
+      final markers = await ref
+          .read(mapEmergencyRepoProvider)
+          .getMapMarkers(
             minLat: loc.latitude - 0.14,
             maxLat: loc.latitude + 0.14,
             minLng: loc.longitude - 0.16,
@@ -51,7 +54,15 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
             layers: _layers.toList(),
           );
       if (mounted) {
-        setState(() => _markers = markers);
+        setState(() {
+          _markers = markers;
+          if (_selected != null &&
+              !markers.any(
+                (m) => m.id == _selected!.id && m.layer == _selected!.layer,
+              )) {
+            _selected = null;
+          }
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -65,24 +76,25 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   }
 
   Color _markerColor(String layer) => switch (layer) {
-        'heritage' => AppColors.antiqueGold,
-        'hidden' => AppColors.softCyan,
-        'emergency' => AppColors.rescueRed,
-        'pins' => AppColors.electricViolet,
-        _ => AppColors.parchment,
-      };
+    'heritage' => AppColors.antiqueGold,
+    'hidden' => AppColors.softCyan,
+    'emergency' => AppColors.rescueRed,
+    'pins' => AppColors.electricViolet,
+    _ => AppColors.parchment,
+  };
 
   IconData _markerIcon(String layer) => switch (layer) {
-        'heritage' => Icons.account_balance_rounded,
-        'hidden' => Icons.visibility_rounded,
-        'emergency' => Icons.local_hospital_rounded,
-        'pins' => Icons.push_pin_rounded,
-        _ => Icons.place_rounded,
-      };
+    'heritage' => Icons.account_balance_rounded,
+    'hidden' => Icons.visibility_rounded,
+    'emergency' => Icons.local_hospital_rounded,
+    'pins' => Icons.push_pin_rounded,
+    _ => Icons.place_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
     final locAsync = ref.watch(currentLocationProvider);
+    final settings = ref.watch(appSettingsProvider);
     final loc = locAsync.valueOrNull;
     final center = LatLng(
       loc?.latitude ?? AppConfig.defaultLat,
@@ -90,10 +102,14 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.midnightInk,
+      backgroundColor: settings.mapStyle == 'parchment'
+          ? const Color(0xFFE5D2A7)
+          : settings.mapStyle == 'classic'
+          ? const Color(0xFFF2EFE9)
+          : const Color(0xFF1E2327),
       body: Stack(
         children: [
-          // OpenStreetMap tile map with subtle dark desaturation matrix
+          // OpenStreetMap tile map styled with the active Heritage Atlas palette
           FlutterMap(
             mapController: _mapCtrl,
             options: MapOptions(
@@ -104,19 +120,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
               onTap: (_, _) => setState(() => _selected = null),
             ),
             children: [
-              ColorFiltered(
-                colorFilter: const ColorFilter.matrix([
-                  -0.65, 0, 0, 0, 210,
-                  0, -0.62, 0, 0, 215,
-                  0, 0, -0.52, 0, 225,
-                  0, 0, 0, 1, 0,
-                ]),
-                child: TileLayer(
-                  urlTemplate: AppConfig.osmTileUrl,
-                  userAgentPackageName: 'org.footstepsoftime.app',
-                  additionalOptions: const {},
-                ),
-              ),
+              HeritageMapTileLayer(style: settings.mapStyle),
               if (loc != null && loc.accuracyMeters != null)
                 CircleLayer(
                   circles: [
@@ -164,14 +168,18 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.midnightInk.withValues(alpha: 0.86),
+                              color: AppColors.midnightInk.withValues(
+                                alpha: 0.86,
+                              ),
                               border: Border.all(
                                 color: _markerColor(m.layer),
                                 width: _selected?.id == m.id ? 3 : 2,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: _markerColor(m.layer).withValues(alpha: 0.45),
+                                  color: _markerColor(
+                                    m.layer,
+                                  ).withValues(alpha: 0.45),
                                   blurRadius: 10,
                                 ),
                               ],
@@ -189,9 +197,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                 ],
               ),
               RichAttributionWidget(
-                attributions: [
-                  TextSourceAttribution(AppConfig.osmAttribution),
-                ],
+                attributions: [TextSourceAttribution(AppConfig.osmAttribution)],
               ),
             ],
           ),
@@ -207,7 +213,10 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                     enableBlur: !ref.watch(appSettingsProvider).reduceEffects,
                     blurSigma: 14,
                     borderRadius: AppRadii.pillBorder,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -274,10 +283,16 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                   if (_error != null) ...[
                     const SizedBox(height: 8),
                     GlassSurface(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       child: Text(
                         _error!,
-                        style: const TextStyle(color: AppColors.statusNeedsAttention, fontSize: 12),
+                        style: const TextStyle(
+                          color: AppColors.statusNeedsAttention,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -302,25 +317,60 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
               children: [
                 FloatingActionButton.small(
                   heroTag: 'map-sos',
+                  tooltip: 'Nearby emergency help',
                   backgroundColor: AppColors.rescueRed,
                   onPressed: () => NearbyHelpSheet.show(context),
-                  child: const Icon(Icons.emergency_rounded, color: Colors.white),
+                  child: const Icon(
+                    Icons.emergency_rounded,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FloatingActionButton.small(
+                  heroTag: 'map-style',
+                  tooltip:
+                      'Switch map color (${AppConfig.mapStyleLabel(settings.mapStyle)})',
+                  backgroundColor: AppColors.obsidian,
+                  onPressed: () {
+                    final next = AppConfig.nextMapStyle(settings.mapStyle);
+                    ref.read(appSettingsProvider.notifier).setMapStyle(next);
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          duration: const Duration(seconds: 2),
+                          content: Text(
+                            'Map color: ${AppConfig.mapStyleLabel(next)}',
+                          ),
+                        ),
+                      );
+                  },
+                  child: const Icon(
+                    Icons.palette_outlined,
+                    color: AppColors.parchment,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 FloatingActionButton.small(
                   heroTag: 'map-pin',
+                  tooltip: 'Mark unknown place',
                   backgroundColor: AppColors.obsidian,
                   onPressed: () => context.push('/add-pin'),
-                  child: const Icon(Icons.add_location_alt_outlined,
-                      color: AppColors.softCyan),
+                  child: const Icon(
+                    Icons.add_location_alt_outlined,
+                    color: AppColors.softCyan,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 FloatingActionButton.small(
                   heroTag: 'map-center',
+                  tooltip: 'Center on my location',
                   backgroundColor: AppColors.obsidian,
                   onPressed: () => _mapCtrl.move(center, 13.0),
-                  child: const Icon(Icons.my_location_rounded,
-                      color: AppColors.antiqueGold),
+                  child: const Icon(
+                    Icons.my_location_rounded,
+                    color: AppColors.antiqueGold,
+                  ),
                 ),
               ],
             ),
@@ -337,7 +387,9 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                 blurSigma: 16,
                 padding: const EdgeInsets.all(14),
                 borderRadius: AppRadii.lgBorder,
-                borderColor: _markerColor(_selected!.layer).withValues(alpha: 0.5),
+                borderColor: _markerColor(
+                  _selected!.layer,
+                ).withValues(alpha: 0.5),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,18 +405,22 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                         if (_selected!.conditionStatus != null)
                           StatusBadgeChip(
                             label: HeritageLabels.conditionText(
-                                _selected!.conditionStatus!),
+                              _selected!.conditionStatus!,
+                            ),
                             color: HeritageLabels.conditionColor(
-                                _selected!.conditionStatus!),
+                              _selected!.conditionStatus!,
+                            ),
                             compact: true,
                           ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text('${_selected!.subtitle} • ${_selected!.sourceLabel}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall),
+                    Text(
+                      '${_selected!.subtitle} • ${_selected!.sourceLabel}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
@@ -373,7 +429,10 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                             onPressed: () => context.push(
                               '/navigate?lat=${_selected!.latitude}&lng=${_selected!.longitude}&name=${Uri.encodeComponent(_selected!.title)}',
                             ),
-                            icon: const Icon(Icons.directions_walk_rounded, size: 17),
+                            icon: const Icon(
+                              Icons.directions_walk_rounded,
+                              size: 17,
+                            ),
                             label: const Text('Navigate'),
                           ),
                         ),
